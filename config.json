@@ -31,7 +31,7 @@
    "about": "Learn what counterfeit money is, how to check a note in four steps, what the law says, and what to do if someone gives you a fake note.",
    "minutes": 40,
    "questions": 31,
-   "audio": false
+   "audio": true
   },
   {
    "code": "L004",
@@ -41,7 +41,7 @@
    "about": "How people in Kenya traded before money, why swapping goods often fails, and how money solved four big problems of barter.",
    "minutes": 40,
    "questions": 32,
-   "audio": false
+   "audio": true
   },
   {
    "code": "L005",
@@ -111,7 +111,7 @@
    "about": "What it means to use money honestly and fairly: true weights and receipts, paying tax, keeping loan promises, and looking after money held for others.",
    "minutes": 40,
    "questions": 33,
-   "audio": true
+   "audio": false
   },
   {
    "code": "L012",
@@ -121,7 +121,7 @@
    "about": "Tell corruption, fraud and money laundering apart, see what they cost people and Kenya, and learn what a young person can do.",
    "minutes": 40,
    "questions": 32,
-   "audio": true
+   "audio": false
   }
  ]
 }
