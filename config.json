@@ -122,6 +122,126 @@
    "minutes": 40,
    "questions": 32,
    "audio": true
+  },
+  {
+   "code": "L013",
+   "title": "Money in daily life: households, schools and businesses",
+   "term": 1,
+   "week": 3,
+   "about": "How households, schools and businesses use money: needs and wants, spending, saving and sharing, and why careful management matters.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L014",
+   "title": "Appreciating the role of money and the summary of Sub-strand 1.1",
+   "term": 1,
+   "week": 3,
+   "about": "Why money matters in daily life: its four jobs, what makes good money, how sub-strand 1.1 fits together, and why honest, careful use helps everyone.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L015",
+   "title": "What is a business goal",
+   "term": 1,
+   "week": 3,
+   "about": "What a business goal is, how it differs from a wish, and why a clear goal states a number and a date, using real Kenyan targets.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L016",
+   "title": "Why goal setting matters",
+   "term": 1,
+   "week": 3,
+   "about": "Four reasons goals matter to a business: they motivate people, guide decisions, measure progress and win the trust of lenders and investors.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L017",
+   "title": "Types of business goals: profit, growth, survival, social",
+   "term": 1,
+   "week": 3,
+   "about": "Four types of business goal, profit, growth, survival and social, shown through Safaricom, Artcaffé, Nakumatt and Sanergy.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L018",
+   "title": "Setting SMART goals",
+   "term": 1,
+   "week": 3,
+   "about": "How to turn a vague wish into a SMART goal with a number and a date, using a Kenyan marathon run and a Kakamega egg farm.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L019",
+   "title": "Internal factors: owner, resources and skills",
+   "term": 1,
+   "week": 4,
+   "about": "How the owner, the capital, the workers and the equipment decide which business goals are realistic.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L020",
+   "title": "Market and customer factors",
+   "term": 1,
+   "week": 4,
+   "about": "How customers, the size of the market, competitors and busy and quiet seasons decide how high a business can set its sales goals.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L021",
+   "title": "Economic and legal factors",
+   "term": 1,
+   "week": 4,
+   "about": "How rising costs, interest and taxes, and the laws and licences a business must obey, can change which goals are realistic.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L022",
+   "title": "Social, technological and environmental factors",
+   "term": 1,
+   "week": 4,
+   "about": "How a community’s customs, new technology such as mobile money, and rules that protect the environment shape what a business can aim for.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L023",
+   "title": "Applying factors to set goals for a school business",
+   "term": 1,
+   "week": 4,
+   "about": "Use a factor checklist and real evidence to set a SMART goal for a school business, then write it down, share it and revise it.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L024",
+   "title": "What is a budget",
+   "term": 1,
+   "week": 4,
+   "about": "A budget is a plan of income and spending made before the money moves: the national budget, a kiosk budget, and the gap between plan and record.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
   }
  ]
 }
