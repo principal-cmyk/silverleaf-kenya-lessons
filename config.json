@@ -1,0 +1,127 @@
+{
+ "school": "Silverleaf",
+ "subject": "Grade 10 Business Studies (Kenya)",
+ "service": "",
+ "lessons": [
+  {
+   "code": "L001",
+   "title": "The Kenyan shilling and its denominations",
+   "term": 1,
+   "week": 1,
+   "about": "The Kenyan shilling: the five notes, the everyday coins, how to add them up, and why only the Central Bank issues them.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L002",
+   "title": "Security features of Kenyan banknotes",
+   "term": 1,
+   "week": 1,
+   "about": "Find out how Kenyan notes are made hard to forge: the watermark, the security thread and the raised marks, and how to check each one.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": false
+  },
+  {
+   "code": "L003",
+   "title": "Spotting counterfeit money and protecting yourself",
+   "term": 1,
+   "week": 1,
+   "about": "Learn what counterfeit money is, how to check a note in four steps, what the law says, and what to do if someone gives you a fake note.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": false
+  },
+  {
+   "code": "L004",
+   "title": "Barter trade and why money was invented",
+   "term": 1,
+   "week": 1,
+   "about": "How people in Kenya traded before money, why swapping goods often fails, and how money solved four big problems of barter.",
+   "minutes": 40,
+   "questions": 32,
+   "audio": false
+  },
+  {
+   "code": "L005",
+   "title": "Medium of exchange and store of value",
+   "term": 1,
+   "week": 1,
+   "about": "Why money is a medium of exchange and a store of value, how rising prices shrink what Ksh 1,000 buys, and where Kenyans can keep savings.",
+   "minutes": 40,
+   "questions": 33,
+   "audio": false
+  },
+  {
+   "code": "L006",
+   "title": "Unit of account and standard of deferred payment",
+   "term": 1,
+   "week": 1,
+   "about": "How the shilling lets us compare prices, and how loans, credit sales and hire purchase let us pay later.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": false
+  },
+  {
+   "code": "L007",
+   "title": "Demand for money: transactions, precaution and speculation",
+   "term": 1,
+   "week": 2,
+   "about": "Why people hold money instead of spending it: for daily needs, for emergencies and to profit from a chance.",
+   "minutes": 40,
+   "questions": 32,
+   "audio": false
+  },
+  {
+   "code": "L008",
+   "title": "How the demand for money supports economic development",
+   "term": 1,
+   "week": 2,
+   "about": "Why households, businesses and the government want money, and how money that keeps moving creates jobs, incomes and services.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": false
+  },
+  {
+   "code": "L009",
+   "title": "What is money supply and who controls it",
+   "term": 1,
+   "week": 2,
+   "about": "What the money supply is, how banks add to it by lending, how the Central Bank of Kenya influences it, and how mobile money moves it.",
+   "minutes": 40,
+   "questions": 32,
+   "audio": false
+  },
+  {
+   "code": "L010",
+   "title": "Factors that determine money supply",
+   "term": 1,
+   "week": 2,
+   "about": "Why the amount of money in Kenya grows or shrinks: Central Bank policy, bank lending, government borrowing, money from abroad and public trust.",
+   "minutes": 40,
+   "questions": 33,
+   "audio": false
+  },
+  {
+   "code": "L011",
+   "title": "Ethical use of money",
+   "term": 1,
+   "week": 2,
+   "about": "What it means to use money honestly and fairly: true weights and receipts, paying tax, keeping loan promises, and looking after money held for others.",
+   "minutes": 40,
+   "questions": 33,
+   "audio": false
+  },
+  {
+   "code": "L012",
+   "title": "Unethical practices: corruption, fraud, money laundering",
+   "term": 1,
+   "week": 2,
+   "about": "Tell corruption, fraud and money laundering apart, see what they cost people and Kenya, and learn what a young person can do.",
+   "minutes": 40,
+   "questions": 32,
+   "audio": false
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#064b29">
+<title>Silverleaf Kenya · Grade 10 Business Studies</title>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <img class="logo" src="assets/logo.svg" alt="Silverleaf Academy">
+  <p class="eyebrow">Kenya · Senior School · Grade 10</p>
+  <h1 id="hello">Business Studies</h1>
+  <p class="lead">Learn at your own pace. Finish a lesson to unlock the next one.</p>
+  <div class="who" id="who" hidden><span id="whoName"></span><button type="button" id="out">Not you? Sign out</button></div>
+</div></header>
+
+<main class="wrap">
+  <noscript><p class="card">This page needs JavaScript. Open it in Chrome, Safari or Firefox.</p></noscript>
+  <p id="testnote" class="notice" hidden>Test mode: no teacher results are connected yet, so nothing you do here is sent anywhere. Any six letters or numbers will open the lessons.</p>
+
+  <form id="signin" class="card signin" hidden>
+    <h2>Open your lessons</h2>
+    <label for="code">Your student code</label>
+    <input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="6 letters and numbers">
+    <label class="check"><input type="checkbox" id="remember"> Remember me (only on your own phone or computer)</label>
+    <button class="btn primary" id="go" type="submit">Open my lessons</button>
+    <p id="msg" role="status"></p>
+    <p class="hint">No code? Ask your teacher.</p>
+  </form>
+
+  <div id="mine" hidden>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section class="card progress" aria-label="Your progress">
+      <span class="count"><span id="count">0 of 0</span> lessons finished</span>
+      <div class="bar" aria-hidden="true"><i id="fill" style="width:0"></i></div>
+    </section>
+    <section class="card" aria-label="Lessons">
+      <div id="weeks" role="tablist" aria-label="Weeks" class="tabs"></div>
+      <div id="panel" role="tabpanel"></div>
+    </section>
+  </div>
+  <p class="hint" style="text-align:center;margin:22px 0">Each lesson takes about 40 minutes. Lessons with a voice are read aloud by an AI copy of a human voice, so use headphones in a quiet place.</p>
+</main>
+
+<script>window.BASE = './';</script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/start.js"></script>
+</body>
+</html>
