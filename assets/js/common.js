@@ -89,5 +89,12 @@
 
   K.finishedKey = code => 'slk-done:' + code;
   K.finishedLocal = code => K.read(localStorage, K.finishedKey(code)) || [];
+
+  /* Small inline icons: fixed SVG text (never built from lesson content), so there are no extra files to load. */
+  const svg = (body, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2.4) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
+  K.ICON = {
+    check: svg('<path d="M5 13l4.5 4.5L19 7"/>', 3),
+    lock: svg('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>', 2.2)
+  };
   window.K = K;
 })();

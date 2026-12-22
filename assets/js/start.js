@@ -1,19 +1,15 @@
-/* Start page: sign in with a student code, then a tab for each week and the lessons in it. */
+/* Start page: sign in with a student code, then a list of weeks and the lessons in them. A finished lesson opens in review mode. */
 (async function () {
   'use strict';
   const { $, el, read, write, drop } = K;
+  if (!$('#join') || !$('#weekTitle') || !$('#content')) { document.body.prepend(el('p', 'card', 'This page is out of date. Reload it (press Ctrl+R, or pull down on a phone) to carry on.')); return; }   // an old copy of the page was kept by the browser
   let CFG;
-  try { CFG = await K.json('config.json'); } catch (e) { document.body.append(el('p', 'card', 'The lessons could not be loaded. Check your internet and reload the page.')); return; }
+  try { CFG = await K.json('config.json'); } catch (e) { $('#content').append(el('p', 'card', 'The lessons could not be loaded. Check your internet and reload the page.')); return; }
   const TEST = !CFG.service;
   const lessons = CFG.lessons.slice().sort((a, b) => a.term - b.term || a.week - b.week || a.code.localeCompare(b.code));
   let me = read(sessionStorage, K.WHO) || read(localStorage, K.WHO);
   let remember = !!read(localStorage, K.WHO);
   let view = { week: null };
-
-  const ICON = {
-    done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"/></svg>',
-    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'
-  };
 
   const finished = () => new Set([...(me.done || []), ...K.finishedLocal(me.code)]);
   function openId(done) { const next = lessons.find(l => !done.has(l.code)); return next ? next.code : null; }
@@ -26,31 +22,54 @@
   function keep() { write(sessionStorage, K.WHO, me); if (remember) write(localStorage, K.WHO, me); else drop(localStorage, K.WHO); }
   function notice(text) { $('#notice').textContent = text; $('#notice').hidden = !text; }
   function message(text, busy) { $('#msg').textContent = text; $('#msg').className = busy ? 'busy' : ''; }
+  const chev = () => { const s = el('span', '', '›'); s.setAttribute('aria-hidden', 'true'); return s; };
+
+  /* TEST MODE ONLY (does nothing when a results service is connected): to try the review of a finished lesson without doing a whole
+     lesson first, open this page with ?testdone=L001,L002 (those lessons are marked finished on this device), ?testdone=all, or
+     ?testdone=none (clears them). It only changes this browser's own test data. */
+  function applyTestDone() {
+    if (!TEST || !me || !me.code) return;
+    const raw = new URLSearchParams(location.search).get('testdone');
+    if (raw === null) return;
+    const want = raw.trim().toUpperCase();
+    const codes = want === 'ALL' ? lessons.map(l => l.code) : want === 'NONE' || want === '' ? [] : want.split(/[\s,;]+/).filter(c => lessons.some(l => l.code === c));
+    me.done = []; keep();
+    K.write(localStorage, K.finishedKey(me.code), codes);
+    history.replaceState(null, '', location.pathname);          // so a reload does not repeat it
+  }
 
   function showSignIn(text) {
-    $('#signin').hidden = false; $('#mine').hidden = true; $('#who').hidden = true;
+    $('#join').hidden = false; $('#mine').hidden = true; $('#who').hidden = true;
     $('#hello').textContent = 'Business Studies';
     message(text || '');
     $('#code').focus();
   }
 
-  function lessonCard(l, state, waitFor) {
+  /* A lesson card: finished lessons open in review mode, the next lesson starts or continues, later lessons stay locked. */
+  function lessonCard(l, state, waitFor, isNext) {
+    const mine = read(localStorage, 'slk-lesson:' + me.code + ':' + l.code) || {};
+    const began = mine.i > 0 && !mine.finished;                 // some of it done, not finished
+    const again = state === 'done' && began;                    // finished once, and a new attempt has been started
     const card = el(state === 'locked' ? 'div' : 'a', 'lesson ' + state);
-    if (state !== 'locked') card.href = 'lesson/?l=' + encodeURIComponent(l.code);
+    if (state === 'done' && !again) card.href = 'lesson/?l=' + encodeURIComponent(l.code) + '&review=1';
+    else if (state !== 'locked') card.href = 'lesson/?l=' + encodeURIComponent(l.code);
     const badge = el('span', 'badge'); badge.setAttribute('aria-hidden', 'true');
-    if (state === 'done') badge.innerHTML = ICON.done; else if (state === 'locked') badge.innerHTML = ICON.lock; else badge.textContent = l.code;
-    const body = el('span');
-    const h = el('h3', '', l.title); body.append(h);
-    body.append(el('p', '', l.about || ''));
-    body.append(el('p', 'hint', `${l.minutes || 40} minutes · ${l.questions || ''} questions`.replace(' ·  questions', '') + (l.audio ? '' : ' · text only for now')));
-    if (state === 'locked') body.append(el('p', 'why', `Locked. Finish “${waitFor}” first.`));
-    const began = (read(localStorage, 'slk-lesson:' + me.code + ':' + l.code) || {}).i > 0;
-    card.append(badge, body, el('span', 'action', state === 'done' ? 'Do it again' : began ? 'Continue' : state === 'open' ? 'Start lesson' : ''));
+    if (state === 'done') badge.innerHTML = K.ICON.check; else if (state === 'locked') badge.innerHTML = K.ICON.lock; else badge.textContent = l.code;
+    const status = state === 'done' ? (again ? 'Finished · new attempt started' : 'Finished') : state === 'locked' ? 'Locked' : began ? 'In progress' : isNext ? 'Up next' : '';
+    const top = el('span', 'l-top'); top.append(badge, el('span', 'status', status));
+    card.append(top, el('h3', '', l.title), el('p', '', l.about || ''));
+    card.append(el('p', 'hint', `${l.minutes || 40} minutes · ${l.questions || ''} questions`.replace(' ·  questions', '') + (l.audio ? '' : ' · text only for now')));
+    if (state === 'locked') card.append(el('p', 'why', `Locked. Finish “${waitFor}” first.`));
+    else {
+      const act = el('span', 'action', state === 'done' ? (again ? 'Open' : 'Review this lesson') : began ? 'Continue' : 'Start lesson');
+      act.append(chev()); card.append(act);
+    }
     return card;
   }
 
   function show() {
-    $('#signin').hidden = true; $('#mine').hidden = false; $('#who').hidden = false;
+    applyTestDone();
+    $('#join').hidden = true; $('#mine').hidden = false; $('#who').hidden = false;
     $('#whoName').textContent = `${me.name}${me.cls ? ' · ' + me.cls : ''}`;
     $('#hello').textContent = 'Hello, ' + me.name.split(' ')[0];
     const done = finished(), next = openId(done);
@@ -61,18 +80,32 @@
     const nextLesson = lessons.find(l => l.code === next);
     if (!view.week || !all.some(w => w.id === view.week)) view.week = (all.some(w => w.id === saved) ? saved : null) || (nextLesson ? weekId(nextLesson) : all[all.length - 1].id);
     const tabs = $('#weeks'); tabs.replaceChildren();
-    all.forEach(w => {
+    tabs.setAttribute('aria-orientation', window.matchMedia && matchMedia('(min-width:900px)').matches ? 'vertical' : 'horizontal');
+    all.forEach((w, k) => {
       const fin = w.lessons.filter(l => done.has(l.code)).length;
       const state = fin === w.lessons.length ? 'done' : w.lessons.some(l => l.code === next) || fin > 0 ? 'open' : 'locked';
       const b = el('button', 'tab' + (state === 'locked' ? ' locked' : ''));
-      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(w.id === view.week));
+      b.type = 'button'; b.id = 'tab-' + w.id.replace('.', '-'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(w.id === view.week));
+      b.setAttribute('aria-controls', 'panel'); b.tabIndex = w.id === view.week ? 0 : -1;
       b.append(document.createTextNode(`Week ${w.week}`), el('small', '', `Term ${w.term} · ${fin} of ${w.lessons.length} done`));
-      b.addEventListener('click', () => { view.week = w.id; write(localStorage, 'slk-view:' + me.code, { week: w.id }); show(); });
+      b.addEventListener('click', () => pick(w.id));
+      b.addEventListener('keydown', e => {                       // arrow keys move between the weeks
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        const to = step ? (k + step + all.length) % all.length : e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : null;
+        if (to === null) return;
+        e.preventDefault(); pick(all[to].id, true);
+      });
       tabs.append(b);
     });
     const w = all.find(x => x.id === view.week), panel = $('#panel'); panel.replaceChildren();
-    w.lessons.forEach(l => panel.append(lessonCard(l, done.has(l.code) ? 'done' : l.code === next ? 'open' : 'locked', nextLesson && nextLesson.title)));
+    panel.setAttribute('aria-labelledby', 'tab-' + w.id.replace('.', '-'));
+    $('#weekTitle').textContent = `Week ${w.week} · Term ${w.term}`;
+    w.lessons.forEach(l => panel.append(lessonCard(l, done.has(l.code) ? 'done' : l.code === next ? 'open' : 'locked', nextLesson && nextLesson.title, l.code === next)));
     if (!w.lessons.length) panel.append(el('p', 'hint', 'No lessons in this week yet.'));
+  }
+  function pick(id, focus) {
+    view.week = id; write(localStorage, 'slk-view:' + me.code, { week: id }); show();
+    if (focus) { const t = $('#weeks [aria-selected=true]'); if (t) t.focus(); }
   }
 
   async function sync() {
@@ -81,7 +114,7 @@
     try {
       const answer = await K.call(CFG.service, { action: 'me', code: me.code }, 12000);
       if (answer && answer.ok) { Object.assign(me, { name: answer.name, cls: answer.cls, done: answer.done || [] }); keep(); show(); notice(''); }
-      else if (answer && answer.error === 'unknown code') signOut('Your code was not recognised. Ask your teacher for a new one.');
+      else if (answer && answer.error === 'unknown code') signOut('Your code was not recognised. Ask at your school for a new code.');
     } catch (e) { notice('You are offline. Your lessons are saved on this device and your results will be sent when you are back online.'); }
   }
 
@@ -98,7 +131,7 @@
       if (TEST) { me = { code, name: 'Test student', cls: 'TEST', done: [] }; }
       else {
         const answer = await K.call(CFG.service, { action: 'me', code }, 20000);
-        if (!answer || !answer.ok) { message(answer && answer.error === 'unknown code' ? 'That code is not on the class list. Check it and try again, or ask your teacher.' : 'Could not check your code. Try again.'); return; }
+        if (!answer || !answer.ok) { message(answer && answer.error === 'unknown code' ? 'That code is not on the class list. Check it and try again, or ask at your school for help.' : 'Could not check your code. Try again.'); return; }
         me = { code, name: answer.name, cls: answer.cls, done: answer.done || [] };
       }
       remember = $('#remember').checked; keep(); message(''); show();

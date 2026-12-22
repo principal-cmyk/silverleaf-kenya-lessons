@@ -1,12 +1,20 @@
-/* The lesson player: five stages (Engage, Explore, Explain, Elaborate, Evaluate), narration, evidence, questions and results. */
+/* The lesson player: five stages (Engage, Explore, Explain, Elaborate, Evaluate), narration, evidence, questions and results.
+   Moving about: Home, Back and Next buttons, the Left and Right arrow keys, and a list of the lesson's screens.
+   A finished lesson opens in REVIEW mode: every screen can be read and every question tried again, but nothing is saved or sent and
+   no new attempt starts. "Start this lesson again" is the only way to begin a fresh attempt. */
 (async function () {
   'use strict';
-  const { $, el, read, write, drop, rich } = K;
+  const { $, el, read, write, rich } = K;
   const STAGE = { engage: 'Engage', explore: 'Explore', explain: 'Explain', elaborate: 'Elaborate', evaluate: 'Evaluate' };
   const MODE_LABEL = { predict: 'Your prediction', check: 'Check your understanding', apply: 'Apply it', quiz: 'Mastery check', reflect: 'Think about it' };
+  const MEDIA = new Set(['figure', 'gallery', 'video', 'link', 'book']);          // shown beside the text on a wide screen
+  const REFLECT_THANKS = 'Your honest answer helps you see what to learn next.';
   const main = $('#main');
   const fail = text => { main.replaceChildren(el('p', 'card', text)); };
-  const CODE = (new URLSearchParams(location.search).get('l') || '').toUpperCase();
+  if (!$('#rail') || !$('#tNext') || !$('#again')) { fail('This page is out of date. Reload it (press Ctrl+R, or pull down on a phone) to carry on.'); return; }   // an old copy of the page was kept by the browser
+  const params = new URLSearchParams(location.search);
+  const CODE = (params.get('l') || '').toUpperCase();
+  const WANT_REVIEW = params.get('review') === '1';
 
   const me = read(sessionStorage, K.WHO) || read(localStorage, K.WHO);
   if (!me || !me.code) { location.replace('../'); return; }
@@ -15,11 +23,11 @@
   const TEST = !CFG.service;
   const meta = CFG.lessons.find(l => l.code === CODE);
   if (!meta) return fail('This lesson was not found. Go back to your lessons and choose one.');
+  const doneSet = new Set([...(me.done || []), ...K.finishedLocal(me.code)]);
   if (!TEST) {                                                // lessons open one by one (guidance for students, not security)
-    const done = new Set([...(me.done || []), ...K.finishedLocal(me.code)]);
     const order = CFG.lessons.slice().sort((a, b) => a.term - b.term || a.week - b.week || a.code.localeCompare(b.code));
-    const next = order.find(l => !done.has(l.code));
-    if (!done.has(CODE) && (!next || next.code !== CODE)) { location.replace('../'); return; }
+    const next = order.find(l => !doneSet.has(l.code));
+    if (!doneSet.has(CODE) && (!next || next.code !== CODE)) { location.replace('../'); return; }
   }
   try { L = await K.json(`../lessons/${CODE}/lesson.json`); } catch (e) { return fail('This lesson is not ready yet. Go back to your lessons.'); }
   if (meta.audio) { try { T = await K.json(`../lessons/${CODE}/audio/timings.json`); } catch (e) { T = {}; } }
@@ -29,51 +37,208 @@
   const SCREENS = [], QS = [];
   L.stages.forEach(st => st.screens.forEach(sc => SCREENS.push(Object.assign({}, sc, { stage: st.id }))));
   SCREENS.forEach((sc, i) => (sc.questions || []).forEach(q => QS.push({ q, sc, stage: sc.stage, i })));
+  const NS = SCREENS.length;
   const QBY = Object.fromEntries(QS.map(x => [x.q.id, x]));
   const SBY = Object.fromEntries(SCREENS.map((s, i) => [s.id, i]));
   const firstOf = {}, lastOf = {};
   SCREENS.forEach((s, i) => { if (!(s.stage in firstOf)) firstOf[s.stage] = i; lastOf[s.stage] = i; });
+  const screenName = sc => sc.title || (sc.type === 'results' ? 'Your results' : sc.id);
 
   /* ---------- saved state (answers survive a reload) */
   const KEY = `slk-lesson:${me.code}:${CODE}`;
-  const fresh = () => { const now = Date.now(); return { v: 1, n: SCREENS.length, i: -1, max: -1, ans: {}, judged: {}, startedAt: new Date(now).toISOString(), attempt: `${me.code}|${CODE}|${now}`, secs: 0, stagesDone: {}, finished: false, sent: '' }; };
+  const fresh = () => { const now = Date.now(); return { v: 1, n: NS, i: -1, max: -1, ans: {}, judged: {}, startedAt: new Date(now).toISOString(), attempt: `${me.code}|${CODE}|${now}`, secs: 0, stagesDone: {}, finished: false, sent: '' }; };
   let S = read(localStorage, KEY);
-  if (!S || S.v !== 1 || S.n !== SCREENS.length) S = fresh();
-  const save = () => write(localStorage, KEY, S);
-  setInterval(() => { if (!document.hidden && S.i >= 0 && !S.finished) { S.secs++; if (S.secs % 15 === 0) save(); } }, 1000);
+  if (!S || S.v !== 1 || S.n !== NS) S = fresh();
+  let REVIEW = false;                                          // true while a finished lesson is only being looked at again: nothing is saved or sent
+  let HERE = -1;                                               // the screen on show (-1 = the start screen); a saved lesson still remembers its own S.i
+  const completed = () => doneSet.has(CODE) || !!S.finished;   // finished before (on this or another device) or just now
+  const save = () => { if (!REVIEW) write(localStorage, KEY, S); };
+  setInterval(() => { if (!REVIEW && !document.hidden && S.i >= 0 && !S.finished) { S.secs++; if (S.secs % 15 === 0) save(); } }, 1000);
   addEventListener('pagehide', save);
   K.flush(CFG.service, me.code);
 
   /* ---------- audio: one player for the whole lesson */
   const audio = new Audio(); audio.preload = 'auto';
   let capsOn = read(localStorage, 'slk-caps') !== false;
-  let cur = null;                                              // what is on screen: {sc, revealNodes, capSpans, hasAudio}
+  let cur = null;                                              // what is on screen: {sc, revealNodes, spans, hasAudio}
+  let gateEl = null;                                           // the "answer every question" message of the screen on show
 
   const fmt = n => (typeof n === 'number' ? n.toLocaleString('en-KE', { maximumFractionDigits: 2 }) : String(n));
   const shownText = item => (typeof item === 'string' ? item : item[0]);
+  const announce = text => { const a = $('#announce'); a.textContent = ''; setTimeout(() => { a.textContent = text; }, 40); };
+  const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pos = () => HERE;                                      // the screen on show (-1 = start screen)
 
-  /* ---------- the bar and the stage chips */
-  function chrome(sc) {
-    $('#ttl').textContent = `${L.code} · ${L.title}`;
+  /* ---------- where the learner may go
+     First run: Back is always allowed (earlier screens are read-only); a screen is open only if it has been reached, and Next stays locked
+     until the questions on the screen are done, so a gate can never be skipped. Review: every screen is open. */
+  const locked = sc => !REVIEW && !resolved(sc);
+  const reachable = j => j === -1 || REVIEW || j <= S.max;
+  function goTo(j, opt) {
+    if (!Number.isInteger(j) || j < -1 || j >= NS) return false;
+    if (!reachable(j)) { announce('That screen opens when you finish the one before it.'); return false; }
+    const i = pos();
+    if (!REVIEW && j > i) for (let k = Math.max(i, 0); k < j; k++) if (!resolved(SCREENS[k])) return nudge(false);
+    if (j === -1) { startScreen(opt); return true; }
+    show(j, opt); return true;
+  }
+  function goBack() { const i = pos(); return i < 0 ? false : goTo(i - 1); }
+  function goNext(fromTop) {
+    const i = pos();
+    if (i < 0) return startOrContinue();
+    if (i >= NS - 1) return false;
+    const sc = SCREENS[i];
+    if (locked(sc)) return nudge(fromTop);
+    if (!REVIEW && i === lastOf[sc.stage]) stageDone(sc.stage);
+    show(i + 1); return true;
+  }
+  function startOrContinue() {
+    if (REVIEW) return goTo(0);
+    if (completed()) { announce('Choose "Review this lesson" or "Start this lesson again" to carry on.'); return false; }
+    if (S.i >= 0 && S.max >= 0) show(S.i); else show(0);
+    return true;
+  }
+  function nudge(fromTop) {                                    // Next is locked: say why, in words and on the page
+    const sc = SCREENS[pos()];
+    announce(sc && sc.type === 'revisit' ? 'Choose how each prediction turned out to continue.' : 'Answer every question to continue.');
+    if (gateEl) {
+      gateEl.classList.remove('nudge'); void gateEl.offsetWidth; gateEl.classList.add('nudge');
+      if (fromTop) gateEl.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+    }
+    return false;
+  }
+  function stageDone(stage) {
+    if (REVIEW || S.stagesDone[stage]) return;
+    S.stagesDone[stage] = true; save(); post('progress');
+  }
+  function enterReview(target) {                               // a finished lesson: look at it again, nothing is saved or sent
+    if (!completed()) return false;
+    stopAudio(); REVIEW = true; HERE = -1;
+    if (typeof target === 'number') show(target); else startScreen();
+    return true;
+  }
+  function restart() {                                         // a fresh attempt, as before
+    stopAudio(); REVIEW = false; HERE = -1;
+    S = fresh(); save();
+    try { history.replaceState(null, '', location.pathname + '?l=' + encodeURIComponent(CODE)); } catch (e) { /* none */ }
+    show(0);
+  }
+  function askRestart(host, back) {                            // asks first, on the page (no pop-up box)
+    let box = host.querySelector('.confirm');
+    if (box) { box.querySelector('button').focus(); return; }
+    box = el('div', 'confirm'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Start this lesson again?');
+    const msg = el('p', '', completed() ? 'Start this lesson again? This begins a new attempt with new answers. Your earlier results stay saved.' : 'Start this lesson again? Your answers in this attempt will be cleared.');
+    msg.id = 'confirm-msg';
+    const yes = el('button', 'btn primary small', 'Yes, start again'), no = el('button', 'btn ghost small', 'No, keep what I have');
+    yes.type = 'button'; no.type = 'button'; yes.setAttribute('aria-describedby', 'confirm-msg');
+    yes.addEventListener('click', restart);
+    no.addEventListener('click', () => { box.remove(); if (back) back.focus(); });
+    box.append(msg, yes, no); host.append(box); yes.focus();
+  }
+
+  /* ---------- the top bar, the screens list and the stage chips */
+  const rail = $('#rail'), railItems = [];
+  function railButton(j, label, n) {
+    const b = el('button', 'ritem'); b.type = 'button';
+    const st = el('span', 'ri-s'), sr = el('span', 'sr');
+    b.append(el('span', 'ri-n', n === '' ? '' : String(n)), el('span', 'ri-t', label), st, sr);
+    b.addEventListener('click', () => { goTo(j); closeRail(false); });
+    railItems.push({ j, b, st, sr });
+    return b;
+  }
+  function buildRail() {
+    rail.replaceChildren(); railItems.length = 0;
+    rail.append(el('p', 'rail-title', 'Lesson screens'));
+    const ol = el('ol'), first = el('li'); first.append(railButton(-1, 'About this lesson', '')); ol.append(first);
+    L.stages.forEach(st => {
+      const li = el('li'), sub = el('ol');
+      li.append(el('span', 'rstage', `${STAGE[st.id]} · ${L.minutes[st.id]} min`));
+      SCREENS.forEach((sc, j) => { if (sc.stage !== st.id) return; const x = el('li'); x.append(railButton(j, screenName(sc), j + 1)); sub.append(x); });
+      li.append(sub); ol.append(li);
+    });
+    rail.append(ol);
+  }
+  function keepInView(b) {                                     // scroll the list itself (not the page) so the current screen shows
+    if (!rail.offsetParent) return;
+    const r = rail.getBoundingClientRect(), x = b.getBoundingClientRect();
+    if (x.top < r.top + 36) rail.scrollTop -= (r.top + 36 - x.top);
+    else if (x.bottom > r.bottom - 12) rail.scrollTop += (x.bottom - r.bottom + 12);
+  }
+  function markRail(i) {
+    let here = null;
+    railItems.forEach(it => {
+      const ok = reachable(it.j), now = it.j === i, passed = !now && it.j >= 0 && (REVIEW || it.j < S.max);
+      it.b.classList.toggle('now', now); it.b.classList.toggle('lock', !ok);
+      if (now) it.b.setAttribute('aria-current', 'step'); else it.b.removeAttribute('aria-current');
+      if (ok) it.b.removeAttribute('aria-disabled'); else it.b.setAttribute('aria-disabled', 'true');
+      it.st.innerHTML = !ok ? K.ICON.lock : passed ? K.ICON.check : '';
+      it.sr.textContent = now ? ', you are here' : !ok ? ', opens after you finish the screen before it' : passed ? ', finished' : '';
+      it.b.tabIndex = -1;
+      if (now) here = it.b;
+    });
+    if (!here) here = railItems[0].b;
+    here.tabIndex = 0; keepInView(here);
+  }
+  rail.addEventListener('keydown', e => {                      // Up, Down, Home and End move through the list
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    const list = railItems.filter(it => !it.b.hasAttribute('aria-disabled')).map(it => it.b), at = list.indexOf(document.activeElement);
+    if (at < 0) return;
+    e.preventDefault();
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : Math.max(0, Math.min(list.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)));
+    railItems.forEach(it => { it.b.tabIndex = -1; }); list[to].tabIndex = 0; list[to].focus(); keepInView(list[to]);
+  });
+  const railBtn = $('#here');                                  // on a phone or tablet the list opens from the top bar
+  function openRail(on) {
+    rail.classList.toggle('open', on); railBtn.setAttribute('aria-expanded', String(on));
+    if (on) { const t = railItems.find(it => it.b.tabIndex === 0); if (t) { keepInView(t.b); t.b.focus(); } }
+  }
+  function closeRail(refocus) { if (!rail.classList.contains('open')) return; openRail(false); if (refocus) railBtn.focus(); }
+  railBtn.addEventListener('click', () => openRail(!rail.classList.contains('open')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && rail.classList.contains('open')) { e.preventDefault(); closeRail(true); } });
+
+  const setOff = (b, off) => b.setAttribute('aria-disabled', off ? 'true' : 'false');
+  function syncNav(i) {                                        // the top bar buttons follow the same rules as the ones under the screen
+    const sc = i >= 0 ? SCREENS[i] : null;
+    setOff($('#tBack'), i < 0);
+    setOff($('#tNext'), i < 0 ? !(REVIEW || !completed()) : !(i < NS - 1 && !locked(sc)));
+  }
+  $('#tBack').addEventListener('click', () => { goBack(); });
+  $('#tNext').addEventListener('click', () => { goNext(true); });
+  $('#again').addEventListener('click', () => askRestart($('#reviewbar .wrap'), $('#again')));
+
+  function chrome(i) {
+    const sc = i >= 0 ? SCREENS[i] : null;
+    const title = `${L.code} · ${L.title}`, where = (REVIEW ? 'Review · ' : '') + (i < 0 ? 'About this lesson' : `Screen ${i + 1} of ${NS}`);
+    $('#ttl').textContent = title; $('#ttl2').textContent = title;
+    $('#pos').textContent = where; $('#pos2').textContent = where;
     $('#person').textContent = me.name;
     const ul = $('#stages'); ul.hidden = false; ul.replaceChildren();
     L.stages.forEach(st => {
-      const li = el('li', 'chip' + (sc && sc.stage === st.id ? ' now' : S.stagesDone[st.id] ? ' done' : ''));
+      const now = !!sc && sc.stage === st.id;
+      const li = el('li', 'chip' + (now ? ' now' : REVIEW || S.stagesDone[st.id] ? ' done' : ''));
       li.append(STAGE[st.id], el('small', '', L.minutes[st.id] + ' min'));
-      if (sc && sc.stage === st.id) li.setAttribute('aria-current', 'step');
+      if (now) li.setAttribute('aria-current', 'step');
       ul.append(li);
     });
     $('#meter').hidden = false;
-    $('#meterfill').style.width = (S.i < 0 ? 0 : Math.round(100 * S.i / Math.max(SCREENS.length - 1, 1))) + '%';
+    $('#meterfill').style.width = (i < 0 ? 0 : Math.round(100 * i / Math.max(NS - 1, 1))) + '%';
+    $('#reviewbar').hidden = !REVIEW;
+    document.body.classList.toggle('is-review', REVIEW);
+    markRail(i); syncNav(i);
   }
 
+  const button = (cls, text, label, fn) => { const b = el('button', cls, text); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
+  const focusTitle = h => { h.tabIndex = -1; h.focus({ preventScroll: true }); };
+
   /* ---------- start screen */
-  function startScreen() {
-    S.i = S.i < 0 ? -1 : S.i;
-    chrome(null);
-    stopAudio();
-    const card = el('section', 'card screen');
-    card.append(el('div', 'stagebanner', `Lesson ${L.code} · Term ${L.term} · Week ${L.week}`), el('h2', '', L.title));
+  function startScreen(opt) {
+    opt = opt || {};
+    stopAudio(); cur = null; gateEl = null;
+    HERE = -1;
+    chrome(-1);
+    const card = el('section', 'card screen start'); card.id = 'screen';
+    const h2 = el('h2', '', L.title);
+    card.append(el('div', 'stagebanner', `Lesson ${L.code} · Term ${L.term} · Week ${L.week}`), h2);
     card.append(el('p', 'muted', `Strand ${L.strand} · Sub-strand ${L.substrand} · 40 minutes in 5 stages`));
     const know = el('div'); know.append(el('h3', '', 'You will know that ...'));
     const ul1 = el('ul'); L.knows.forEach(k => ul1.append(el('li', '', k.text))); know.append(ul1);
@@ -87,19 +252,35 @@
     needs.forEach(n => { const li = el('li'); li.append(rich(n.item)); if (n.optional) li.append(el('span', 'tag', 'optional')); if (n.why) li.append(el('span', 'hint', ' ' + n.why)); ul3.append(li); });
     need.append(ul3); if (needs.length) card.append(need);
     card.append(el('p', 'hint', voiced ? 'This lesson is read to you by an AI copy of a human voice. Use headphones in a quiet place. You can read along with the words on the screen.' : 'This lesson has no voice yet. Read each screen carefully, then answer the questions.'));
-    const nav = el('div', 'nav');
-    if (S.i >= 0 && S.max >= 0) {
-      const go = el('button', 'btn primary', 'Continue where I stopped'); go.type = 'button'; go.addEventListener('click', () => show(S.i));
-      const again = el('button', 'btn ghost', 'Start again'); again.type = 'button';
-      again.addEventListener('click', () => { if (confirm('Start this lesson again? Your answers in this attempt will be cleared.')) { S = fresh(); save(); show(0); } });
-      nav.append(again, go);
+
+    if (REVIEW) {                                              // reviewing: start from the first screen, or go to the results
+      const nav = el('div', 'nav');
+      nav.append(button('btn ghost', 'See my results', null, () => goTo(NS - 1)), button('btn primary', 'Review from the first screen ›', 'Review from the first screen', () => goTo(0)));
+      card.append(nav);
+    } else if (completed()) {                                  // finished: review it (nothing new is sent) or begin a new attempt
+      const choices = el('div', 'choices');
+      const going = S.i >= 0 && S.max >= 0 && !S.finished;    // a new attempt was started and not finished
+      if (going) {
+        const c = el('div', 'choice main'); c.append(el('h3', '', 'Carry on with your new attempt'), el('p', '', 'You started this lesson again. Carry on where you stopped.'));
+        c.append(button('btn primary', 'Continue where I stopped', null, () => show(S.i))); choices.append(c);
+      }
+      const rv = el('div', 'choice' + (going ? '' : ' main'));
+      rv.append(el('h3', '', 'Review this lesson'), el('p', '', 'Review: your results are already saved. Look at every screen and try the questions again. Nothing new is sent.'));
+      rv.append(button('btn ' + (going ? '' : 'primary'), 'Review this lesson ›', 'Review this lesson', () => enterReview(0)));
+      const ag = el('div', 'choice'); ag.append(el('h3', '', 'Start this lesson again'), el('p', '', 'Begin a new attempt with new answers. Your results are sent again when you finish.'));
+      const agb = button('btn ghost', 'Start this lesson again', null, () => askRestart(ag, agb)); ag.append(agb);
+      choices.append(rv, ag); card.append(choices);
     } else {
-      const go = el('button', 'btn primary', 'Start the lesson'); go.type = 'button'; go.addEventListener('click', () => { S.max = Math.max(S.max, 0); show(0); });
-      nav.append(el('span'), go);
+      const nav = el('div', 'nav');
+      if (S.i >= 0 && S.max >= 0) {
+        const again = button('btn ghost', 'Start this lesson again', null, () => askRestart(nav, again));
+        nav.append(again, button('btn primary', 'Continue where I stopped', null, () => show(S.i)));
+      } else nav.append(el('span'), button('btn primary', 'Start the lesson', null, () => show(0)));
+      card.append(nav);
     }
-    card.append(nav);
     main.replaceChildren(card);
     scrollTo(0, 0);
+    if (opt.focus !== false) focusTitle(h2);
   }
 
   /* ---------- blocks (what the student sees) */
@@ -237,48 +418,61 @@
     }
   }
 
-  /* ---------- one question */
-  function questionNode(item, refresh) {
+  /* ---------- one question
+     'run' (first run): answers are saved. 'review' (finished lesson): the saved answer, the right answer and the reason are shown, the
+     question may be tried again as practice, and nothing is saved or sent. */
+  function questionNode(item, refresh, view) {
     const q = item.q;
-    const st = S.ans[q.id] || (S.ans[q.id] = { done: false, tries: 0 });
+    if (view === 'review') return recapNode(q);
     const wrap = el('section', 'q ' + q.mode);
+    liveQuestion(wrap, q, S.ans[q.id] || (S.ans[q.id] = { done: false, tries: 0 }), refresh, { persist: true });
+    return wrap;
+  }
+  function makeControl(q, onInput) {
+    switch (q.kind) {
+      case 'choice': case 'multi': return choiceControl(q, q.kind === 'multi', onInput);
+      case 'number': case 'text': return textControl(q, onInput);
+      case 'order': return orderControl(q, onInput);
+      case 'match': return matchControl(q, onInput);
+      default: return openControl(q, onInput);
+    }
+  }
+  function sayInto(fb, q, cls, label, text, readAgain) {
+    fb.replaceChildren();
+    const d = el('div', 'fb ' + cls); d.append(el('b', '', label + ' '));
+    if (text) d.append(rich(text));
+    if (readAgain && q.review && SBY[q.review] !== undefined) {
+      const r = el('button', 'btn small ghost', 'Read again: ' + screenName(SCREENS[SBY[q.review]])); r.type = 'button'; r.style.marginLeft = '8px';
+      r.addEventListener('click', () => goTo(SBY[q.review])); d.append(document.createElement('br'), r);
+    }
+    fb.append(d);
+  }
+  function liveQuestion(wrap, q, st, refresh, o) {             // o: {persist, practice, again, back}
+    const mode = o.practice && q.mode === 'quiz' ? 'check' : q.mode;
     wrap.append(el('div', 'qn', MODE_LABEL[q.mode] || ''));
+    if (o.practice) wrap.append(el('div', 'practice-tag', 'Practice: this try is not saved'));
     const prompt = el('p', 'prompt'); prompt.append(rich(q.prompt)); wrap.append(prompt);
     const fb = el('div'); fb.setAttribute('aria-live', 'polite');
     const bar = el('div', 'row');
-    let ctl;
-    const submit = el('button', 'btn primary', q.kind === 'open' ? 'Show the model answer, then mark myself' : q.mode === 'predict' ? 'Lock in my prediction' : q.mode === 'quiz' ? 'Save my answer' : q.mode === 'reflect' ? 'Save' : 'Check my answer');
+    const submit = el('button', 'btn primary', q.kind === 'open' ? 'Show the model answer, then mark myself' : mode === 'predict' ? 'Lock in my prediction' : mode === 'quiz' ? 'Save my answer' : mode === 'reflect' ? 'Save' : 'Check my answer');
     submit.type = 'button'; submit.disabled = true;
+    let ctl;
     const onInput = () => { submit.disabled = st.done || ctl.get() === null; };
-
-    switch (q.kind) {
-      case 'choice': case 'multi': ctl = choiceControl(q, q.kind === 'multi', onInput); break;
-      case 'number': case 'text': ctl = textControl(q, onInput); break;
-      case 'order': ctl = orderControl(q, onInput); break;
-      case 'match': ctl = matchControl(q, onInput); break;
-      default: ctl = openControl(q, onInput); break;
-    }
+    ctl = makeControl(q, onInput);
     wrap.append(ctl.node, bar, fb); bar.append(submit);
+    const say = (cls, label, text, readAgain) => sayInto(fb, q, cls, label, text, readAgain);
 
-    function say(cls, label, text, review) {
-      fb.replaceChildren();
-      const d = el('div', 'fb ' + cls); d.append(el('b', '', label + ' '));
-      if (text) d.append(rich(text));
-      if (review && q.review && SBY[q.review] !== undefined) {
-        const r = el('button', 'btn small ghost', 'Review: ' + SCREENS[SBY[q.review]].title); r.type = 'button'; r.style.marginLeft = '8px';
-        r.addEventListener('click', () => show(SBY[q.review])); d.append(document.createElement('br'), r);
-      }
-      fb.append(d);
-    }
     function finish(res, score, max, ok) {
       Object.assign(st, { done: true, res, score, max, ok });
-      save(); ctl.lock(); submit.hidden = true; final(); refresh();
+      if (o.persist) save();
+      ctl.lock(); submit.hidden = true; final(); refresh();
+      if (o.practice) practiceButtons();
     }
     function final() {
       if (q.kind === 'open') { ctl.showModel(st, q, true); }
-      const mode = q.mode, res = st.res;
+      const res = st.res;
       if (mode === 'predict') say('saved', 'Locked in.', 'You will test it against the evidence soon.');
-      else if (mode === 'reflect') say('saved', 'Thank you.', 'Your honest answer helps your teacher.');
+      else if (mode === 'reflect') say('saved', 'Thank you.', REFLECT_THANKS);
       else if (mode === 'quiz') say('saved', 'Answer saved.', q.kind === 'open' ? `You gave yourself ${st.score} of ${st.max}.` : '');
       else if (q.kind === 'open') say('saved', `You gave yourself ${st.score} of ${st.max}.`, q.why || '');
       else if (res === 'first') say('ok', 'Correct.', q.why);
@@ -286,27 +480,71 @@
       else say('show', 'The answer is: ' + String(answerText(q)).replace(/[.\s]+$/, '') + '.', q.why, true);
       if ((mode === 'check' || mode === 'apply') && q.kind !== 'open') ctl.reveal(q, res !== 'shown' ? true : false);
     }
+    function practiceButtons() {
+      bar.append(button('btn small ghost', 'Try again', null, o.again), button('btn small ghost', 'Show the saved answer', null, o.back));
+    }
     submit.addEventListener('click', () => {
       const v = ctl.get(); if (v === null || st.done) return;
       st.val = v;
       if (q.kind === 'open') {
-        if (!ctl.modelShown()) { ctl.showModel(st, q, false, (score) => finish('saved', score, q.marks || 1, null)); submit.hidden = true; save(); return; }
+        if (!ctl.modelShown()) { ctl.showModel(st, q, false, (score) => finish('saved', score, q.marks || 1, null), o.practice ? 'Done' : 'Save my marks'); submit.hidden = true; if (o.persist) save(); return; }
         return;
       }
       const m = mark(q, v);
-      if (q.mode === 'predict') return finish('saved', 0, 0, keyed(q) ? m.ok : null);
-      if (q.mode === 'reflect') return finish('saved', 0, 0, null);
-      if (q.mode === 'quiz') return finish(m.ok ? 'right' : m.score > 0 ? 'partial' : 'wrong', m.score, m.max, m.ok);
+      if (mode === 'predict') return finish('saved', 0, 0, keyed(q) ? m.ok : null);
+      if (mode === 'reflect') return finish('saved', 0, 0, null);
+      if (mode === 'quiz') return finish(m.ok ? 'right' : m.score > 0 ? 'partial' : 'wrong', m.score, m.max, m.ok);
       st.tries++;
       if (m.ok) return finish(st.tries === 1 ? 'first' : 'second', st.tries === 1 ? 1 : 0.5, 1, true);
-      if (st.tries === 1 && q.hint) { say('hint', 'Not quite.', 'Hint: ' + q.hint + ' Try again.'); ctl.miss(v); save(); onInput(); return; }
+      if (st.tries === 1 && q.hint) { say('hint', 'Not quite.', 'Hint: ' + q.hint + ' Try again.'); ctl.miss(v); if (o.persist) save(); onInput(); return; }
       finish('shown', 0, 1, false);
     });
 
     if (st.done) { ctl.set(st.val); ctl.lock(); submit.hidden = true; final(); }
     else if (st.val !== undefined && st.tries === 0 && q.kind === 'open') { ctl.set(st.val); onInput(); }
     else if (st.tries === 1 && q.hint) { say('hint', 'Not quite.', 'Hint: ' + q.hint + ' Try again.'); onInput(); }
+  }
+  function recapNode(q) {                                      // review: the saved answer, the right answer and why, and a way to try again
+    const wrap = el('section', 'q recap ' + q.mode);
+    const canTry = q.mode !== 'predict' && q.mode !== 'reflect';
+    const showSaved = () => { wrap.replaceChildren(); recap(wrap, q, canTry ? tryAgain : null); };
+    const tryAgain = () => {
+      wrap.replaceChildren();
+      liveQuestion(wrap, q, { done: false, tries: 0 }, () => {}, {
+        persist: false, practice: true, again: tryAgain,
+        back: () => { showSaved(); const t = wrap.querySelector('.rq-actions button'); if (t) t.focus(); }
+      });
+      const first = wrap.querySelector('input:not([disabled]),textarea,select,.chipbtn'); if (first) first.focus();
+    };
+    showSaved();
     return wrap;
+  }
+  function recap(wrap, q, tryFn) {
+    const saved = S.finished ? S.ans[q.id] : null;             // only this device's finished attempt has saved answers
+    const st = saved && saved.done ? saved : null, has = !!st && st.val !== undefined;
+    wrap.append(el('div', 'qn', MODE_LABEL[q.mode] || ''));
+    const prompt = el('p', 'prompt'); prompt.append(rich(q.prompt)); wrap.append(prompt);
+    const ctl = makeControl(q, () => {});
+    if (has) ctl.set(st.val);
+    ctl.lock();
+    if (q.kind === 'open' && !has) ctl.node.querySelector('textarea').hidden = true;
+    if (has || q.kind === 'choice' || q.kind === 'multi' || q.kind === 'open') wrap.append(ctl.node);
+    const fb = el('div'); fb.setAttribute('aria-live', 'polite'); wrap.append(fb);
+    if (q.mode === 'reflect') sayInto(fb, q, 'saved', st ? 'Thank you.' : 'No saved answer.', st ? REFLECT_THANKS : 'Your answer to this question is not on this device.');
+    else if (q.mode === 'predict') {
+      sayInto(fb, q, 'saved', 'What the evidence shows:', q.reveal || '');
+      if (has && keyed(q)) { const ok = mark(q, st.val).ok; fb.firstChild.append(el('div', 'hint', ok ? 'Your prediction was supported by the evidence.' : 'The evidence did not support your prediction this time.')); }
+      if (q.kind !== 'open') ctl.reveal(q, true);
+    } else if (q.kind === 'open') {
+      ctl.showModel(st || {}, q, true);
+      sayInto(fb, q, 'saved', st ? `You gave yourself ${st.score} of ${st.max}.` : 'This is the model answer.', q.why || '');
+    } else {
+      const good = !!st && (st.res === 'first' || st.res === 'second' || st.res === 'right');
+      if (good) sayInto(fb, q, 'ok', st.res === 'second' ? 'Correct this time.' : 'Correct.', q.why);
+      else sayInto(fb, q, 'show', (st && st.res === 'partial' ? `You scored ${st.score} of ${st.max}. ` : '') + 'The answer is: ' + String(answerText(q)).replace(/[.\s]+$/, '') + '.', q.why, true);
+      ctl.reveal(q, good);
+    }
+    if (tryFn) { const act = el('div', 'rq-actions'); act.append(button('btn small ghost', 'Try this question again', null, tryFn)); wrap.append(act); }
   }
 
   function choiceControl(q, multi, onInput) {
@@ -378,91 +616,110 @@
     return {
       node, get: () => (ta.value.trim().length >= 3 ? ta.value.trim() : null), set: v => { ta.value = v || ''; }, lock: () => { ta.disabled = true; }, miss: () => {}, reveal: () => {},
       modelShown: () => shown,
-      showModel(st, qq, readonly, onSave) {
+      showModel(st, qq, readonly, onSave, saveLabel) {
         shown = true; model.replaceChildren(); ta.disabled = true;
         const m = el('div', 'model'); m.append(el('b', '', 'Model answer: '), rich(qq.model)); model.append(m);
         const marks = el('div', 'marks'); marks.append(el('b', '', 'Mark your own answer. Tick each point you made:'));
         const boxes = qq.points.map((p, i) => { const lab = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!(st.self && st.self[i]); cb.disabled = readonly; lab.append(cb, el('span', '', p)); marks.append(lab); return cb; });
         model.append(marks);
-        if (!readonly) { const b = el('button', 'btn primary', 'Save my marks'); b.type = 'button'; b.addEventListener('click', () => { st.self = boxes.map(c => c.checked); onSave(boxes.filter(c => c.checked).length); }); model.append(b); }
+        if (!readonly) { const b = el('button', 'btn primary', saveLabel || 'Save my marks'); b.type = 'button'; b.addEventListener('click', () => { st.self = boxes.map(c => c.checked); onSave(boxes.filter(c => c.checked).length); }); model.append(b); }
       }
     };
   }
 
-  /* ---------- gating and moving between screens */
+  /* ---------- gating */
   function resolved(sc) {
     if (sc.type === 'ask') return (sc.questions || []).every(q => (S.ans[q.id] || {}).done);
     if (sc.type === 'revisit') return (sc.from || []).every(id => S.judged[id]);
     return true;
   }
-  function stageDone(stage) {
-    if (S.stagesDone[stage]) return;
-    S.stagesDone[stage] = true; save(); post('progress');
-  }
-  function go(i) { if (i < 0) return startScreen(); show(Math.min(i, S.max)); }
 
   /* ---------- a screen */
-  function show(i) {
+  function show(i, opt) {
+    opt = opt || {};
     stopAudio();
-    S.i = i; S.max = Math.max(S.max, i); save();
+    const prevMax = S.max;
+    HERE = i;
+    if (!REVIEW) { S.i = i; S.max = Math.max(S.max, i); save(); }
     const sc = SCREENS[i];
-    chrome(sc);
+    chrome(i);
     if (sc.type === 'results') return results(sc);
-    const card = el('section', 'card screen'); card.id = 'screen';
+    const replay = REVIEW || i < prevMax || (i === prevMax && resolved(sc));      // read before: the voice does not start by itself
+    const card = el('section', 'card screen'); card.id = 'screen'; card.dataset.type = sc.type;
     if (i === firstOf[sc.stage]) card.append(el('div', 'stagebanner', `${STAGE[sc.stage]} · ${L.minutes[sc.stage]} minutes`));
-    card.append(el('h2', '', sc.title));
+    const h2 = el('h2', '', sc.title); card.append(h2);
     const narr = (sc.narration || []).map(shownText);
-    const hasAudio = !!T[sc.id] && narr.length > 0;
-    const blocks = el('div', 'blocks'), revealNodes = [];
-    const refresh = () => { next.disabled = !resolved(sc); gate.hidden = resolved(sc); };
+    const hasAudio = !!T[sc.id] && narr.length > 0, autoplay = hasAudio && !replay;
+    const grid = el('div', 'screen-grid blocks'), revealNodes = [];
+    let rows = 0, aside = null;
+    const put = n => { grid.append(n); rows++; return n; };
+
+    const nav = el('div', 'nav'), gate = el('p', 'gatemsg', sc.type === 'revisit' ? 'Choose how each prediction turned out to continue.' : 'Answer every question to continue.');
+    const nextStage = SCREENS[i + 1] && SCREENS[i + 1].stage !== sc.stage ? SCREENS[i + 1].stage : null;
+    const last = SCREENS[i + 1] && SCREENS[i + 1].type === 'results';
+    const back = button('btn ghost', '‹ Back', 'Back to the previous screen', () => goBack());
+    const next = button('btn primary', last ? 'See my results ›' : nextStage ? `Continue to ${STAGE[nextStage]} ›` : 'Next ›', last ? 'See my results' : nextStage ? `Continue to ${STAGE[nextStage]}` : 'Next screen', () => goNext());
+    const refresh = () => { const lock = locked(sc); next.disabled = lock; gate.hidden = !lock; syncNav(i); };
 
     if (narr.length) {
-      const caps = el('p', hasAudio ? 'caps' : 'caps plain'); const spans = narr.map((t, k) => { const s = el('span', '', t + ' '); caps.append(s); return s; });
+      const caps = el('p', hasAudio ? 'caps' : 'caps plain'); const spans = narr.map(t => { const s = el('span', '', t + ' '); caps.append(s); return s; });
       caps.hidden = hasAudio && !capsOn;
-      if (hasAudio) card.append(voiceBar(sc, caps, spans, revealNodes)); 
-      card.append(caps);
+      if (hasAudio) { if (!autoplay) caps.classList.add('still'); put(voiceBar(sc, caps, spans, revealNodes)); }
+      put(caps);
       cur = { sc, revealNodes, spans, hasAudio };
     } else cur = { sc, revealNodes, spans: [], hasAudio: false };
 
-    (sc.blocks || []).forEach(b => blocks.append(blockNode(b)));
-    blocks.querySelectorAll('[data-at]').forEach(n => { if (hasAudio && +n.dataset.at > 0) { n.hidden = true; revealNodes.push(n); } });
-    card.append(blocks);
+    (sc.blocks || []).forEach(b => {
+      const n = blockNode(b);
+      if (MEDIA.has(b.kind)) {                                 // pictures, videos and sources go together, beside the text on a wide screen
+        if (!aside) { aside = el('div', 'col-aside'); aside.setAttribute('role', 'group'); aside.setAttribute('aria-label', 'Pictures and sources'); grid.append(aside); }
+        aside.append(n);
+      } else put(n);
+    });
+    grid.querySelectorAll('[data-at]').forEach(n => { if (autoplay && +n.dataset.at > 0) { n.hidden = true; revealNodes.push(n); } });
 
-    if (sc.type === 'ask') (sc.questions || []).forEach(q => card.append(questionNode(QBY[q.id], refresh)));
-    if (sc.type === 'revisit') revisitView(sc, card, refresh);
+    if (sc.type === 'ask') (sc.questions || []).forEach(q => put(questionNode(QBY[q.id], refresh, REVIEW ? 'review' : 'run')));
+    if (sc.type === 'revisit') revisitView(sc, put, refresh, REVIEW || i < S.max);
+    if (aside && rows) {                                       // two columns on a wide screen: the text column keeps its rows, the pictures span them
+      grid.classList.add('has-aside');
+      grid.style.gridTemplateRows = Array(rows - 1).fill('auto').concat('minmax(0,1fr)').join(' ');
+      aside.style.gridRow = `1 / span ${rows}`;
+    }
+    card.append(grid);
 
-    const nav = el('div', 'nav'), gate = el('p', 'gatemsg', sc.type === 'revisit' ? 'Choose how each prediction turned out to continue.' : 'Answer every question to continue.');
-    const back = el('button', 'btn ghost', '‹ Back'); back.type = 'button'; back.disabled = i === 0; back.addEventListener('click', () => go(i - 1));
-    const nextStage = SCREENS[i + 1] && SCREENS[i + 1].stage !== sc.stage ? SCREENS[i + 1].stage : null;
-    const last = SCREENS[i + 1] && SCREENS[i + 1].type === 'results';
-    const next = el('button', 'btn primary', last ? 'See my results ›' : nextStage ? `Continue to ${STAGE[nextStage]} ›` : 'Next ›'); next.type = 'button';
-    next.addEventListener('click', () => { if (!resolved(sc)) return; if (i === lastOf[sc.stage]) stageDone(sc.stage); show(i + 1); });
     nav.append(back, next, gate); card.append(nav);
+    const tip = el('p', 'hint keytip'); tip.append('Tip: press the ', el('kbd', '', '←'), ' and ', el('kbd', '', '→'), ' arrow keys to go back and forward.'); card.append(tip);
+    gateEl = gate;
     refresh();
     main.replaceChildren(card);
     scrollTo(0, 0);
-    if (hasAudio) playScreen(sc);
-    else revealNow();
+    if (opt.focus !== false) focusTitle(h2);
+    if (autoplay) playScreen(sc, true); else { if (hasAudio) playScreen(sc, false); revealNow(); }
   }
 
-  function revisitView(sc, card, refresh) {
+  function revisitView(sc, put, refresh, readOnly) {
     (sc.from || []).forEach(id => {
       const item = QBY[id]; if (!item) return;
-      const q = item.q, st = S.ans[id] || {};
+      const q = item.q, st = (REVIEW && !S.finished ? null : S.ans[id]) || {};
       const box = el('div', 'pred'); box.append(el('b', '', q.prompt));
-      box.append(el('div', '', 'You predicted: ' + (valueText(q, st.val) || '(no answer)')));
+      box.append(el('div', '', 'You predicted: ' + (valueText(q, st.val) || (REVIEW ? '(no saved answer on this device)' : '(no answer)'))));
       box.append(el('div', '', 'The evidence shows: ' + q.reveal));
       let auto = null;
       if (keyed(q) && st.val !== undefined) auto = mark(q, st.val).ok;
       if (auto !== null) box.append(el('div', 'res ' + (auto ? 'yes' : 'no'), auto ? 'Your prediction was supported by the evidence.' : 'The evidence did not support your prediction this time.'));
-      const j = el('div', 'judge');
-      [['right', 'I was right'], ['partly', 'Partly right'], ['wrong', 'I was wrong']].forEach(([v, t]) => {
-        const b = el('button', 'btn small' + (S.judged[id] === v ? ' primary' : ' ghost'), t); b.type = 'button';
-        b.addEventListener('click', () => { S.judged[id] = v; save(); j.querySelectorAll('button').forEach(x => { x.className = 'btn small ghost'; }); b.className = 'btn small primary'; refresh(); });
-        j.append(b);
-      });
-      box.append(el('div', 'hint', 'How did it turn out for you?'), j);
-      card.append(box);
+      if (readOnly) {                                          // an earlier screen, or a review: what was chosen is shown, not changed
+        const said = { right: 'I was right', partly: 'Partly right', wrong: 'I was wrong' }[(REVIEW && !S.finished) ? '' : S.judged[id]];
+        if (said) box.append(el('div', 'hint', 'How it turned out for you: ' + said));
+      } else {
+        const j = el('div', 'judge');
+        [['right', 'I was right'], ['partly', 'Partly right'], ['wrong', 'I was wrong']].forEach(([v, t]) => {
+          const b = el('button', 'btn small' + (S.judged[id] === v ? ' primary' : ' ghost'), t); b.type = 'button';
+          b.addEventListener('click', () => { S.judged[id] = v; save(); j.querySelectorAll('button').forEach(x => { x.className = 'btn small ghost'; }); b.className = 'btn small primary'; refresh(); });
+          j.append(b);
+        });
+        box.append(el('div', 'hint', 'How did it turn out for you?'), j);
+      }
+      put(box);
     });
   }
 
@@ -475,7 +732,7 @@
     lab.append(cb, document.createTextNode('Read along'));
     cb.addEventListener('change', () => { capsOn = cb.checked; write(localStorage, 'slk-caps', capsOn); caps.hidden = !capsOn; });
     btn.addEventListener('click', () => { if (audio.ended || audio.currentTime === 0 && audio.paused) { audio.currentTime = 0; audio.play().catch(() => {}); } else if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
-    audio.onplay = () => { btn.textContent = 'Pause'; };
+    audio.onplay = () => { btn.textContent = 'Pause'; caps.classList.remove('still'); };
     audio.onpause = () => { if (!audio.ended) btn.textContent = 'Play'; };
     audio.onended = () => { btn.textContent = 'Replay'; revealNow(); spans.forEach(s => { s.className = 'past'; }); fill.style.width = '100%'; };
     audio.ontimeupdate = () => {
@@ -492,11 +749,15 @@
   }
   function revealUpTo(idx) { if (!cur) return; cur.revealNodes.forEach(n => { if (n.hidden && +n.dataset.at <= idx) { n.hidden = false; n.classList.add('rev'); } }); }
   function revealNow() { revealUpTo(1e9); }
-  function playScreen(sc) {
+  /* The voice starts by itself only when a screen is reached for the first time. On a screen read before (Back, the screens list, review)
+     the player is only made ready: the learner presses Play, and moving to another screen always stops the sound first. */
+  function playScreen(sc, autoplay) {
+    audio.preload = autoplay ? 'auto' : 'none';
     audio.src = `../lessons/${CODE}/audio/${sc.id}.m4a`;
-    const p = audio.play();
-    if (p && p.catch) p.catch(() => { const b = $('#pp'); if (b) b.textContent = 'Play'; });
+    if (!autoplay) { const b = $('#pp'); if (b) b.textContent = 'Play'; return; }
     const mine = sc.id;
+    const p = audio.play();
+    if (p && p.catch) p.catch(err => { if (err && err.name === 'AbortError') return; if (cur && cur.sc.id === mine) { const b = $('#pp'); if (b) b.textContent = 'Play'; } });
     setTimeout(() => { if (cur && cur.sc.id === mine && audio.paused && audio.currentTime === 0) revealNow(); }, 4000);   // sound blocked: show everything anyway
   }
   function stopAudio() { try { audio.pause(); audio.onended = audio.ontimeupdate = audio.onplay = audio.onpause = null; } catch (e) { /* none */ } }
@@ -528,6 +789,7 @@
     return { stages, pred, ev: Object.assign(ev, { pct }), ela, level, missed, tags: [...tagsMiss].filter(Boolean).sort(), questions, written, answered, total: QS.length, minutes: Math.round(S.secs / 6) / 10 };
   }
   async function post(type) {
+    if (REVIEW) return 'review';                                   // a review never sends anything
     const m = summarize();
     const payload = {
       type, attempt: S.attempt, lesson: CODE, name: me.name, cls: me.cls, code: me.code, startedAt: S.startedAt,
@@ -539,53 +801,61 @@
     if (type === 'finish') { S.sent = state; save(); const n = $('#sendstate'); if (n) n.textContent = sentText(state); }
     return state;
   }
-  const sentText = s => s === 'sent' ? 'Your results have been sent to your teacher.' : s === 'test' ? 'Test mode: results are not sent anywhere.' : 'Your results are saved on this device and will be sent to your teacher when you open your lessons online.';
+  const sentText = s => s === 'sent' ? 'Your results have been sent and saved.' : s === 'test' ? 'Test mode: results are not sent anywhere.' : 'Your results are saved on this device and will be sent when you open your lessons online.';
 
   function results() {
-    stopAudio(); cur = null;
+    stopAudio(); cur = null; gateEl = null;
     const m = summarize();
-    const card = el('section', 'card screen');
-    card.append(el('div', 'stagebanner', 'Your results'), el('h2', '', L.title));
-    const lb = el('div', 'levelbox ' + m.level.code);
-    const l1 = el('div'); l1.append(el('div', 'big', `${m.ev.score} / ${m.ev.max}`), el('div', 'muted', `Mastery check · ${m.ev.pct}%`));
-    const l2 = el('div'); l2.append(el('div', 'lv', `${m.level.code}: ${m.level.name}`), el('div', 'muted', m.level.code === 'EE' || m.level.code === 'ME' ? 'You have shown that you can use this knowledge.' : 'Review the points below, then try the lesson again to improve.'));
-    lb.append(l1, l2); card.append(lb);
-    const stat = el('div', 'stat');
-    const tile = (label, value) => { const d = el('div'); d.append(el('b', '', value), el('span', 'muted', label)); stat.append(d); };
-    tile('Predictions supported', `${m.pred.right} of ${m.pred.total}`);
-    ['explore', 'explain'].forEach(s => { const x = m.stages[s]; tile(`${STAGE[s]} checks right first time`, `${x.first} of ${x.n}`); });
-    tile('Elaborate (apply it)', `${fmt(m.ela.score)} of ${m.ela.max}`);
-    tile('Time', `${m.minutes} min`);
-    card.append(stat);
+    const noDetail = REVIEW && !(S.finished && m.answered > 0);    // finished on another device: the details of the answers are not here
+    const card = el('section', 'card screen'); card.id = 'screen';
+    const h2 = el('h2', '', L.title);
+    card.append(el('div', 'stagebanner', 'Your results'), h2);
+    if (noDetail) card.append(el('p', '', 'Your results for this lesson are already saved. The details of your answers are not on this device.'));
+    else {
+      const lb = el('div', 'levelbox ' + m.level.code);
+      const l1 = el('div'); l1.append(el('div', 'big', `${m.ev.score} / ${m.ev.max}`), el('div', 'muted', `Mastery check · ${m.ev.pct}%`));
+      const l2 = el('div'); l2.append(el('div', 'lv', `${m.level.code}: ${m.level.name}`), el('div', 'muted', m.level.code === 'EE' || m.level.code === 'ME' ? 'You have shown that you can use this knowledge.' : 'Review the points below, then try the lesson again to improve.'));
+      lb.append(l1, l2); card.append(lb);
+      const stat = el('div', 'stat');
+      const tile = (label, value) => { const d = el('div'); d.append(el('b', '', value), el('span', 'muted', label)); stat.append(d); };
+      tile('Predictions supported', `${m.pred.right} of ${m.pred.total}`);
+      ['explore', 'explain'].forEach(s => { const x = m.stages[s]; tile(`${STAGE[s]} checks right first time`, `${x.first} of ${x.n}`); });
+      tile('Elaborate (apply it)', `${fmt(m.ela.score)} of ${m.ela.max}`);
+      tile('Time', `${m.minutes} min`);
+      card.append(stat);
 
-    if (m.missed.length) {
-      card.append(el('h3', '', 'What to review'));
-      const ul = el('ul', 'review');
-      m.missed.forEach(id => {
-        const { q } = QBY[id], li = el('li'); li.append(rich(q.prompt)); li.append(document.createElement('br'));
-        li.append(el('span', 'muted', 'Answer: ' + String(q.kind === 'open' ? q.model : answerText(q)).replace(/[.\s]+$/, '') + '. '));
-        if (q.why) li.append(el('span', 'muted', q.why + ' '));
-        if (q.review && SBY[q.review] !== undefined) { const r = el('button', 'btn small ghost', 'Review: ' + SCREENS[SBY[q.review]].title); r.type = 'button'; r.addEventListener('click', () => show(SBY[q.review])); li.append(r); }
-        ul.append(li);
-      });
-      card.append(ul);
-    } else card.append(el('p', '', 'You answered every mastery question correctly. Well done.'));
+      if (m.missed.length) {
+        card.append(el('h3', '', 'What to review'));
+        const ul = el('ul', 'review');
+        m.missed.forEach(id => {
+          const { q } = QBY[id], li = el('li'); li.append(rich(q.prompt)); li.append(document.createElement('br'));
+          li.append(el('span', 'muted', 'Answer: ' + String(q.kind === 'open' ? q.model : answerText(q)).replace(/[.\s]+$/, '') + '. '));
+          if (q.why) li.append(el('span', 'muted', q.why + ' '));
+          if (q.review && SBY[q.review] !== undefined) { const r = el('button', 'btn small ghost', 'Read again: ' + screenName(SCREENS[SBY[q.review]])); r.type = 'button'; r.addEventListener('click', () => goTo(SBY[q.review])); li.append(r); }
+          ul.append(li);
+        });
+        card.append(ul);
+      } else card.append(el('p', '', 'You answered every mastery question correctly. Well done.'));
+    }
     card.append(el('h3', '', 'Key words'));
     const dl = el('ul'); L.vocab.forEach(v => { const li = el('li'); li.append(el('b', '', v.word + ': '), rich(v.meaning)); dl.append(li); }); card.append(dl);
     const sendNote = el('p', 'sendstate'); sendNote.id = 'sendstate'; card.append(sendNote);
     const nav = el('div', 'nav');
-    const pr = el('button', 'btn ghost', 'Print or save my report'); pr.type = 'button'; pr.addEventListener('click', () => { buildReport(m); print(); });
-    const done = el('a', 'btn primary', 'Back to my lessons ›'); done.href = '../';
-    nav.append(pr, done); card.append(nav);
+    const done = el('a', 'btn primary', 'Back to my lessons ›'); done.href = '../'; done.setAttribute('aria-label', 'Back to my lessons');
+    if (noDetail) nav.append(el('span'), done);
+    else nav.append(button('btn ghost', 'Print or save my report', null, () => { buildReport(m); print(); }), done);
+    card.append(nav);
     main.replaceChildren(card);
     scrollTo(0, 0);
+    if (REVIEW) { sendNote.textContent = S.sent ? sentText(S.sent) : ''; focusTitle(h2); return; }   // review: nothing is changed or sent
     if (!S.finished) {
       S.finished = true; S.stagesDone.evaluate = true;
       const fin = K.finishedLocal(me.code); if (!fin.includes(CODE)) { fin.push(CODE); K.write(localStorage, K.finishedKey(me.code), fin); }
       save();
     }
-    $('#sendstate').textContent = S.sent ? sentText(S.sent) : 'Sending your results ...';
+    sendNote.textContent = S.sent ? sentText(S.sent) : 'Sending your results ...';
     if (!S.sent || S.sent === 'waiting') post('finish');
+    focusTitle(h2);
   }
 
   function buildReport(m) {
@@ -605,9 +875,32 @@
     const ul = el('ul'); L.vocab.forEach(v => ul.append(el('li', '', `${v.word}: ${v.meaning}`))); r.append(ul);
   }
 
+  /* ---------- the Left and Right arrow keys: Back and Next, but never while the learner is typing or using a control that needs the arrows */
+  const TYPES_WITH_ARROWS = new Set(['text', 'search', 'tel', 'url', 'email', 'password', 'number', 'date', 'datetime-local', 'month', 'time', 'week', 'color', 'range', 'radio']);
+  function needsArrows(t) {
+    if (!t || t === document.body || t === document.documentElement) return false;
+    if (t.isContentEditable) return true;
+    if (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return true;
+    if (t.tagName === 'INPUT') return TYPES_WITH_ARROWS.has(String(t.type || 'text').toLowerCase());
+    if (t.closest && t.closest('[role=slider],[role=spinbutton],[role=listbox],[role=combobox],[role=radiogroup],[role=radio],[role=tablist],[role=tab],[role=menu],[role=menuitem],[role=tree],[role=grid],[role=textbox],[role=searchbox],[role=scrollbar]')) return true;
+    if (t.scrollWidth > t.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(t).overflowX)) return true;     // a wide table that the arrows scroll
+    return false;
+  }
+  addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.defaultPrevented || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (needsArrows(e.target)) return;
+    e.preventDefault();
+    if (e.key === 'ArrowRight') goNext(); else goBack();
+  });
+
   /* ---------- go */
   window.addEventListener('online', () => K.flush(CFG.service, me.code));
   if (S.finished && S.i < 0) S.i = SCREENS.length - 1;
-  startScreen();
-  window.__lesson = { S, SCREENS, show, summarize, TEST };      // for testing
+  buildRail();
+  if (WANT_REVIEW && completed()) REVIEW = true;
+  startScreen({ focus: false });
+  /* For testing: S (the saved state, always the current one), SCREENS, show(i) (shows screen i with no gate checks, as before), summarize(), TEST.
+     Added: go(i) (the gated move the buttons and keys use), next(), back(), review (true while reviewing), enterReview(i), restart(). */
+  window.__lesson = { get S() { return S; }, SCREENS, show, summarize, TEST, go: goTo, next: goNext, back: goBack, get review() { return REVIEW; }, enterReview, restart };
 })();

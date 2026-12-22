@@ -1,7 +1,7 @@
 {
  "school": "Silverleaf",
  "subject": "Grade 10 Business Studies (Kenya)",
- "service": "",
+ "service": "https://script.google.com/macros/s/AKfycbwtpsk6guH9SeUBhd6bN-ZueIc2Owj6FB5CXr3QqC-VK66u9E6DgTjgelmy-btkxnlOIA/exec",
  "lessons": [
   {
    "code": "L001",
@@ -21,7 +21,7 @@
    "about": "Find out how Kenyan notes are made hard to forge: the watermark, the security thread and the raised marks, and how to check each one.",
    "minutes": 40,
    "questions": 31,
-   "audio": false
+   "audio": true
   },
   {
    "code": "L003",
@@ -51,7 +51,7 @@
    "about": "Why money is a medium of exchange and a store of value, how rising prices shrink what Ksh 1,000 buys, and where Kenyans can keep savings.",
    "minutes": 40,
    "questions": 33,
-   "audio": false
+   "audio": true
   },
   {
    "code": "L006",
@@ -61,7 +61,7 @@
    "about": "How the shilling lets us compare prices, and how loans, credit sales and hire purchase let us pay later.",
    "minutes": 40,
    "questions": 31,
-   "audio": false
+   "audio": true
   },
   {
    "code": "L007",
@@ -71,7 +71,7 @@
    "about": "Why people hold money instead of spending it: for daily needs, for emergencies and to profit from a chance.",
    "minutes": 40,
    "questions": 32,
-   "audio": false
+   "audio": true
   },
   {
    "code": "L008",
@@ -81,7 +81,7 @@
    "about": "Why households, businesses and the government want money, and how money that keeps moving creates jobs, incomes and services.",
    "minutes": 40,
    "questions": 31,
-   "audio": false
+   "audio": true
   },
   {
    "code": "L009",
@@ -91,7 +91,7 @@
    "about": "What the money supply is, how banks add to it by lending, how the Central Bank of Kenya influences it, and how mobile money moves it.",
    "minutes": 40,
    "questions": 32,
-   "audio": false
+   "audio": true
   },
   {
    "code": "L010",
@@ -111,7 +111,7 @@
    "about": "What it means to use money honestly and fairly: true weights and receipts, paying tax, keeping loan promises, and looking after money held for others.",
    "minutes": 40,
    "questions": 33,
-   "audio": false
+   "audio": true
   },
   {
    "code": "L012",
@@ -121,7 +121,7 @@
    "about": "Tell corruption, fraud and money laundering apart, see what they cost people and Kenya, and learn what a young person can do.",
    "minutes": 40,
    "questions": 32,
-   "audio": false
+   "audio": true
   }
  ]
 }

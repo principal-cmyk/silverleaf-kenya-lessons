@@ -6,47 +6,75 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#064b29">
 <title>Silverleaf Kenya · Grade 10 Business Studies</title>
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/site.css?v=20261223a">
 </head>
-<body>
-<header class="mast"><div class="wrap">
-  <img class="logo" src="assets/logo.svg" alt="Silverleaf Academy">
-  <p class="eyebrow">Kenya · Senior School · Grade 10</p>
-  <h1 id="hello">Business Studies</h1>
-  <p class="lead">Learn at your own pace. Finish a lesson to unlock the next one.</p>
+<body class="home">
+<a class="skip" href="#content">Skip to the lessons</a>
+<header class="mast"><div class="wrap mast-in">
+  <div>
+    <img class="logo" src="assets/logo.svg" alt="Silverleaf Academy">
+    <p class="eyebrow">Kenya · Senior School · Grade 10</p>
+    <h1 id="hello">Business Studies</h1>
+    <p class="lead">Learn at your own pace. Finish a lesson to unlock the next one. Finished lessons stay open for you to review.</p>
+  </div>
   <div class="who" id="who" hidden><span id="whoName"></span><button type="button" id="out">Not you? Sign out</button></div>
 </div></header>
 
-<main class="wrap">
+<main class="wrap page" id="content" tabindex="-1">
   <noscript><p class="card">This page needs JavaScript. Open it in Chrome, Safari or Firefox.</p></noscript>
-  <p id="testnote" class="notice" hidden>Test mode: no teacher results are connected yet, so nothing you do here is sent anywhere. Any six letters or numbers will open the lessons.</p>
+  <p id="testnote" class="notice" hidden>Test mode: results are not connected yet, so nothing you do here is sent anywhere. Any six letters or numbers will open the lessons.</p>
 
-  <form id="signin" class="card signin" hidden>
-    <h2>Open your lessons</h2>
-    <label for="code">Your student code</label>
-    <input id="code" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="6 letters and numbers">
-    <label class="check"><input type="checkbox" id="remember"> Remember me (only on your own phone or computer)</label>
-    <button class="btn primary" id="go" type="submit">Open my lessons</button>
-    <p id="msg" role="status"></p>
-    <p class="hint">No code? Ask your teacher.</p>
-  </form>
-
-  <div id="mine" hidden>
-    <p id="notice" class="notice" role="status" hidden></p>
-    <section class="card progress" aria-label="Your progress">
-      <span class="count"><span id="count">0 of 0</span> lessons finished</span>
-      <div class="bar" aria-hidden="true"><i id="fill" style="width:0"></i></div>
+  <div id="join" class="join" hidden>
+    <section class="welcome" aria-labelledby="welcomeH">
+      <h2 id="welcomeH">Learn Business Studies, one lesson at a time</h2>
+      <p>Every lesson has five short stages. This is what you will do in each one:</p>
+      <ol class="five">
+        <li><b>Engage</b><span>Make your own predictions about the topic.</span></li>
+        <li><b>Explore</b><span>Look at real pictures, numbers and stories from Kenya.</span></li>
+        <li><b>Explain</b><span>Learn the key ideas and check that you understand them.</span></li>
+        <li><b>Elaborate</b><span>Use what you have learned in new situations.</span></li>
+        <li><b>Evaluate</b><span>Show what you have learned in a mastery check.</span></li>
+      </ol>
     </section>
-    <section class="card" aria-label="Lessons">
-      <div id="weeks" role="tablist" aria-label="Weeks" class="tabs"></div>
-      <div id="panel" role="tabpanel"></div>
-    </section>
+    <form id="signin" class="card signin">
+      <h2>Open your lessons</h2>
+      <label for="code">Your student code</label>
+      <input id="code" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="6 letters and numbers">
+      <label class="check"><input type="checkbox" id="remember"> Remember me (only on your own phone or computer)</label>
+      <button class="btn primary" id="go" type="submit">Open my lessons</button>
+      <p id="msg" role="status"></p>
+      <p class="hint">No code? Ask at your school for your student code.</p>
+    </form>
   </div>
-  <p class="hint" style="text-align:center;margin:22px 0">Each lesson takes about 40 minutes. Lessons with a voice are read aloud by an AI copy of a human voice, so use headphones in a quiet place.</p>
+
+  <div id="mine" class="listing" hidden>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div class="listing-grid">
+      <aside class="side" aria-label="Your progress and weeks">
+        <section class="card progress" aria-label="Your progress">
+          <span class="count"><span id="count">0 of 0</span> lessons finished</span>
+          <div class="bar" aria-hidden="true"><i id="fill" style="width:0"></i></div>
+        </section>
+        <section class="card" aria-labelledby="weeksH">
+          <h2 class="side-h" id="weeksH">Choose a week</h2>
+          <div id="weeks" role="tablist" aria-label="Weeks" class="tabs"></div>
+        </section>
+      </aside>
+      <section aria-labelledby="weekTitle">
+        <h2 class="week-h" id="weekTitle">Your lessons</h2>
+        <div id="panel" role="tabpanel"></div>
+      </section>
+    </div>
+  </div>
 </main>
 
+<footer class="foot"><div class="wrap">
+  <p><strong>Silverleaf Academy</strong> · Kenya · Grade 10 Business Studies</p>
+  <p>Each lesson takes about 40 minutes. Lessons with a voice are read aloud by an AI copy of a human voice, so use headphones in a quiet place.</p>
+</div></footer>
+
 <script>window.BASE = './';</script>
-<script src="assets/js/common.js"></script>
-<script src="assets/js/start.js"></script>
+<script src="assets/js/common.js?v=20261223a"></script>
+<script src="assets/js/start.js?v=20261223a"></script>
 </body>
 </html>
