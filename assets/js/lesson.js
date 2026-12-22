@@ -82,9 +82,11 @@
     card.append(know, abilities);
     const need = el('div'); need.append(el('h3', '', 'What you need for this lesson'));
     const ul3 = el('ul');
-    L.need.forEach(n => { const li = el('li'); li.append(rich(n.item)); if (n.optional) li.append(el('span', 'tag', 'optional')); if (n.why) li.append(el('span', 'hint', ' ' + n.why)); ul3.append(li); });
-    need.append(ul3); card.append(need);
-    card.append(el('p', 'hint', 'This lesson is read to you by an AI copy of a human voice. Use headphones in a quiet place. You can read along with the words on the screen.'));
+    const voiced = !!meta.audio;                               // headphones are only needed when the lesson has a voice
+    const needs = L.need.filter(n => voiced || !/headphone|earphone/i.test(n.item));
+    needs.forEach(n => { const li = el('li'); li.append(rich(n.item)); if (n.optional) li.append(el('span', 'tag', 'optional')); if (n.why) li.append(el('span', 'hint', ' ' + n.why)); ul3.append(li); });
+    need.append(ul3); if (needs.length) card.append(need);
+    card.append(el('p', 'hint', voiced ? 'This lesson is read to you by an AI copy of a human voice. Use headphones in a quiet place. You can read along with the words on the screen.' : 'This lesson has no voice yet. Read each screen carefully, then answer the questions.'));
     const nav = el('div', 'nav');
     if (S.i >= 0 && S.max >= 0) {
       const go = el('button', 'btn primary', 'Continue where I stopped'); go.type = 'button'; go.addEventListener('click', () => show(S.i));
@@ -129,7 +131,9 @@
       }
       case 'formula': n = el('div', 'b-formula', b.text); break;
       case 'callout': n = el('div', 'b-callout ' + (b.tone || 'key')); if (b.title) n.append(el('b', '', b.title)); if (b.text) n.append(rich(b.text)); break;
-      case 'scenario': n = el('div', 'b-scenario'); if (b.title) n.append(el('b', '', b.title)); n.append(rich(b.text)); break;
+      case 'scenario': n = el('div', 'b-scenario'); if (b.title) n.append(el('b', '', b.title)); n.append(rich(b.text));
+        if (!/made up|made-up|invented|practice|hypothetical|imagine/i.test((b.title || '') + ' ' + (b.text || ''))) n.append(el('p', 'hint', 'This situation is made up for practice.'));
+        break;
       case 'compare': {
         n = el('div', 'b-compare');
         ['left', 'right'].forEach(side => { const d = el('div'); d.append(el('h4', '', b[side].title)); const ul = el('ul'); b[side].items.forEach(t => { const li = el('li'); li.append(rich(t)); ul.append(li); }); d.append(ul); n.append(d); });
@@ -147,10 +151,14 @@
       }
       case 'table': {
         n = el('div', 'b-table'); const t = el('table');
-        if (b.caption) t.append(el('caption', '', b.caption));
+        if (b.caption) { const vis = el('div', 'tcap', b.caption); vis.setAttribute('aria-hidden', 'true'); n.append(vis); t.append(el('caption', 'sr', b.caption)); }
         const hr = el('tr'); b.head.forEach(h => { const th = el('th', '', h); th.scope = 'col'; hr.append(th); }); const th = el('thead'); th.append(hr); t.append(th);
         const tb = el('tbody'); b.rows.forEach(r => { const tr = el('tr'); r.forEach(c => { const td = el('td'); td.append(rich(c)); tr.append(td); }); tb.append(tr); }); t.append(tb);
-        n.append(t); break;
+        const scroller = el('div', 'tscroll'); scroller.tabIndex = 0; scroller.setAttribute('role', 'region'); scroller.setAttribute('aria-label', b.caption || 'Table'); scroller.append(t); n.append(scroller);
+        const swipe = el('p', 'swipe hint', 'Swipe sideways to see every column ›'); swipe.hidden = true; n.append(swipe);
+        const wide = () => { swipe.hidden = !(scroller.scrollWidth > scroller.clientWidth + 2); };
+        if (window.ResizeObserver) { const ro = new ResizeObserver(wide); ro.observe(scroller); ro.observe(t); } else requestAnimationFrame(wide);
+        break;
       }
       case 'figure': n = figure(b); break;
       case 'gallery': n = el('div', 'b-gallery'); b.items.forEach(f => n.append(figure(f))); break;
@@ -409,7 +417,7 @@
     const refresh = () => { next.disabled = !resolved(sc); gate.hidden = resolved(sc); };
 
     if (narr.length) {
-      const caps = el('p', 'caps'); const spans = narr.map((t, k) => { const s = el('span', '', t + ' '); caps.append(s); return s; });
+      const caps = el('p', hasAudio ? 'caps' : 'caps plain'); const spans = narr.map((t, k) => { const s = el('span', '', t + ' '); caps.append(s); return s; });
       caps.hidden = hasAudio && !capsOn;
       if (hasAudio) card.append(voiceBar(sc, caps, spans, revealNodes)); 
       card.append(caps);
