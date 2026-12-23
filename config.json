@@ -482,6 +482,66 @@
    "minutes": 40,
    "questions": 30,
    "audio": true
+  },
+  {
+   "code": "L049",
+   "title": "Appreciating banking and summary",
+   "term": 1,
+   "week": 9,
+   "about": "Banks gather savings, lend, move payments and give work. Financial inclusion means useful services for people, not a loan for everyone.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L050",
+   "title": "Banking practice: a bank visit or role-play",
+   "term": 1,
+   "week": 9,
+   "about": "Practise a bank visit with a made-up bank: fill in a slip, read a statement, report a wrong entry and give kind feedback.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L051",
+   "title": "Needs and wants",
+   "term": 1,
+   "week": 9,
+   "about": "Needs keep a person alive, healthy and safe; wants add comfort. Wants are generally unlimited, so needs come first.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L052",
+   "title": "Scale of preference and choice",
+   "term": 1,
+   "week": 9,
+   "about": "Money and time are limited, so people rank needs and wants, buy from the top, and give up the next best choice.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L053",
+   "title": "Goods and services that satisfy needs and wants",
+   "term": 1,
+   "week": 9,
+   "about": "Goods can be touched and kept; services are done for you. Capital goods help a business to make goods or give a service.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L054",
+   "title": "Types of economic resources: land, labour, capital, enterprise",
+   "term": 1,
+   "week": 9,
+   "about": "Land, labour, capital and enterprise are the four economic resources. Their rewards are rent, wages, interest and profit.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
   }
  ]
 }
