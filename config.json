@@ -402,6 +402,46 @@
    "minutes": 40,
    "questions": 31,
    "audio": true
+  },
+  {
+   "code": "L041",
+   "title": "Importance of banking in the economy",
+   "term": 1,
+   "week": 7,
+   "about": "Banks turn savings into loans, make payments easier and create jobs. A town without a bank can struggle to save, borrow and pay, but agents and phones can help.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L042",
+   "title": "Savings and current accounts",
+   "term": 1,
+   "week": 7,
+   "about": "A savings account is for money you keep, and usually earns interest. A current account is for frequent payments and may cost fees. Choose by use.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L043",
+   "title": "Fixed deposit, SACCO and mobile accounts",
+   "term": 1,
+   "week": 8,
+   "about": "A fixed deposit locks money for a set time. A Sacco is owned by its members. A mobile account runs on a phone. Each has its own costs and limits.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L044",
+   "title": "Choosing an account and opening it",
+   "term": 1,
+   "week": 8,
+   "about": "A bank asks for documents that show who you are. Accounts differ in fees and limits, so read their published terms before you choose one.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
   }
  ]
 }
