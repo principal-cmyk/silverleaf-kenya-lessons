@@ -762,6 +762,26 @@
    "minutes": 40,
    "questions": 30,
    "audio": true
+  },
+  {
+   "code": "L077",
+   "title": "End of Term 1 examination",
+   "term": 1,
+   "week": 13,
+   "about": "A paper on all of Term 1, from money to social responsibility: see how marks are won and lost, then sit the seventeen questions.",
+   "minutes": 40,
+   "questions": 38,
+   "audio": true
+  },
+  {
+   "code": "L078",
+   "title": "Exam feedback and term reflection",
+   "term": 1,
+   "week": 13,
+   "about": "Mark the seventeen questions of the term examination, sort your answers by how sure you were, then plan Term 2 with study days at least one day apart.",
+   "minutes": 40,
+   "questions": 34,
+   "audio": true
   }
  ]
 }
