@@ -542,6 +542,26 @@
    "minutes": 40,
    "questions": 30,
    "audio": true
+  },
+  {
+   "code": "L055",
+   "title": "Scarcity and the economic problem",
+   "term": 1,
+   "week": 10,
+   "about": "Scarcity means that resources are limited compared with wants. It forces choices about what to produce, how to produce it and for whom.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L056",
+   "title": "Using resources wisely",
+   "term": 1,
+   "week": 10,
+   "about": "Renewable resources are replaced by nature but can still run short if used too fast. Saving, reusing and recycling help scarce resources last.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
   }
  ]
 }
