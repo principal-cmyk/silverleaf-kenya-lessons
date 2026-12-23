@@ -242,6 +242,46 @@
    "minutes": 40,
    "questions": 30,
    "audio": true
+  },
+  {
+   "code": "L025",
+   "title": "Importance of budgeting",
+   "term": 1,
+   "week": 5,
+   "about": "Why even a small trader needs a budget: to control spending, plan ahead, know when to save or borrow, and learn from the gap between plan and result.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L026",
+   "title": "Budget terms and how to find information",
+   "term": 1,
+   "week": 5,
+   "about": "The words of a budget (income, fixed and variable expenses, estimates) and where to find reliable figures: your records, quotations, price surveys, official lists.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L027",
+   "title": "Cash budget and sales budget",
+   "term": 1,
+   "week": 5,
+   "about": "How a business plans its sales in units and shillings, plans its cash in and out each month, and why a profit does not always mean cash in hand.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L028",
+   "title": "Purchases, production and expense budgets",
+   "term": 1,
+   "week": 5,
+   "about": "How a business plans what to buy, what to make and what to spend, starting from the sales it expects, with a tomato glut and shortage as the Kenyan case.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
   }
  ]
 }

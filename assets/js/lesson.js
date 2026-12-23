@@ -363,7 +363,7 @@
         n.append(factFile(b.facts)); break;
       }
       case 'book': {
-        n = el('div', 'src book'); n.append(el('div', 'meta', 'Textbook stop'), el('h3', '', b.title), el('p', '', b.where));
+        n = el('div', 'src book'); n.append(el('div', 'meta', /\bnotes\b/i.test(b.title || '') ? 'Notes stop' : 'Textbook stop'), el('h3', '', b.title), el('p', '', b.where));
         if (b.url) { const a = el('a', 'btn small', 'Open the book page ↗'); a.href = b.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; n.append(a); }
         const look = el('div', 'look'); look.append(el('b', '', 'Find: '), rich(b.look)); n.append(look);
         n.append(factFile(b.facts, 'No book with you? Use this fact file')); break;
