@@ -322,6 +322,86 @@
    "minutes": 40,
    "questions": 30,
    "audio": true
+  },
+  {
+   "code": "L033",
+   "title": "Budget practice: a school tuck shop",
+   "term": 1,
+   "week": 6,
+   "about": "A worked budget for a school tuck shop: revenue, costs and net profit, the price for a target profit, and what lower sales do. Made-up figures.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L034",
+   "title": "Controlling spending with a budget",
+   "term": 1,
+   "week": 6,
+   "about": "Comparing a budget with the actual figures: variances, favourable and adverse, finding the cause, and corrective action. Made-up figures and two real reports.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L035",
+   "title": "Continuous Assessment Test 1",
+   "term": 1,
+   "week": 6,
+   "about": "Your first test of the year, on money, business goals and budgets: how to read the question, show your working and earn the marks.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L036",
+   "title": "CAT 1 marking and feedback",
+   "term": 1,
+   "week": 6,
+   "about": "Find out where the marks of your first test were won and lost, mark made-up answers with a marking scheme, fix a weak answer, and write one goal for next time.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L037",
+   "title": "Budget project: our class business",
+   "term": 1,
+   "week": 7,
+   "about": "Plan a class fruit salad stall: real market prices, a team check of a draft, stated assumptions and a revision after panel feedback.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L038",
+   "title": "Why every business needs a budget",
+   "term": 1,
+   "week": 7,
+   "about": "Why a market stall and a Sacco both need a budget: survey data on borrowing, a Sacco budget and its rules, and an honest note to a trader.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L039",
+   "title": "Budgeting for life: personal and family budgets",
+   "term": 1,
+   "week": 7,
+   "about": "A family budget plans a home’s money for a month: save first, pay needs before wants, and check the plan at month end.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L040",
+   "title": "What is banking and why banks exist",
+   "term": 1,
+   "week": 7,
+   "about": "A bank keeps savings, lends and invests part of them, and makes payments easier. It earns by charging more on loans than it pays savers.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
   }
  ]
 }
