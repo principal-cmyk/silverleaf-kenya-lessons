@@ -622,6 +622,66 @@
    "minutes": 40,
    "questions": 30,
    "audio": true
+  },
+  {
+   "code": "L063",
+   "title": "Macro factors: PESTEL",
+   "term": 1,
+   "week": 11,
+   "about": "Six wide forces that reach many businesses at once, from tax laws to the weather, and how to sort Kenyan news into them.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L064",
+   "title": "Responding to factors: case analysis",
+   "term": 1,
+   "week": 11,
+   "about": "Spot the changes in a Kenyan business case, sort them as micro or macro factors, then choose and defend a response with evidence.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L065",
+   "title": "Appreciating business activities",
+   "term": 1,
+   "week": 11,
+   "about": "Business gives goods, jobs, incomes and taxes. Buying local can keep money and work nearby, but price, quality and supply still need weighing.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L066",
+   "title": "Unit summary and practice",
+   "term": 1,
+   "week": 11,
+   "about": "Join the unit’s ideas into one map, test it on a street and real cases, then practise, mark a classmate’s answers and write a question you still have.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L067",
+   "title": "What is social responsibility",
+   "term": 1,
+   "week": 12,
+   "about": "A business owes society more than goods: it must not harm people or the environment, and it may choose to help. Some duties are set by law and some are chosen.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L068",
+   "title": "Why businesses should be socially responsible",
+   "term": 1,
+   "week": 12,
+   "about": "Responsible businesses can win loyal customers, avoid fines and closures, improve where they trade and keep good workers; the benefits are possible, not certain.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
   }
  ]
 }
