@@ -742,6 +742,26 @@
    "minutes": 40,
    "questions": 29,
    "audio": true
+  },
+  {
+   "code": "L075",
+   "title": "End-of-term revision, part 1: money, business goals and budgets",
+   "term": 1,
+   "week": 13,
+   "about": "The first of two Term 1 revision lessons: sort your own slips, read three worked marking schemes, then test yourself on lessons 1 to 39.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L076",
+   "title": "End-of-term revision, part 2: banking, business activities and social responsibility",
+   "term": 1,
+   "week": 13,
+   "about": "The second of two Term 1 revision lessons: sort your own slips, read three worked marking schemes, then test yourself on lessons 40 to 74.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
   }
  ]
 }
