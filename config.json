@@ -562,6 +562,66 @@
    "minutes": 40,
    "questions": 31,
    "audio": true
+  },
+  {
+   "code": "L057",
+   "title": "Why business activities matter to society",
+   "term": 1,
+   "week": 10,
+   "about": "Businesses supply goods and services, create jobs and income, pay taxes that help to fund public services, and bring new ideas and technology.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L058",
+   "title": "Business, community and development",
+   "term": 1,
+   "week": 10,
+   "about": "Businesses turn local resources into goods and jobs, link to one another, and depend on roads that they also help to pay for.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L059",
+   "title": "Industry, commerce and services",
+   "term": 1,
+   "week": 10,
+   "about": "Industry gets, makes or builds goods. Commerce buys goods and sells them on. Services do something for customers. One packet of flour needs all three.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L060",
+   "title": "Primary, secondary and tertiary production",
+   "term": 1,
+   "week": 10,
+   "about": "Primary production takes goods from nature, secondary production changes them into other goods, and tertiary production provides services. Tea passes through all three.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L061",
+   "title": "Trade, distribution and auxiliary services",
+   "term": 1,
+   "week": 11,
+   "about": "Goods reach buyers through wholesalers and retailers. Transport, storage, insurance, banking and advertising are services that help trade happen.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L062",
+   "title": "Micro factors affecting business",
+   "term": 1,
+   "week": 11,
+   "about": "Customers, rivals, suppliers, workers, owners and others close to a business shape it. A business can influence them but not fully control them.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
   }
  ]
 }
