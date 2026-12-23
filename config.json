@@ -442,6 +442,46 @@
    "minutes": 40,
    "questions": 30,
    "audio": true
+  },
+  {
+   "code": "L045",
+   "title": "Honesty and confidentiality in banking",
+   "term": 1,
+   "week": 8,
+   "about": "A bank holds your money and your secrets. See what honesty and confidentiality ask of bank staff, and what honest customers must do.",
+   "minutes": 40,
+   "questions": 32,
+   "audio": true
+  },
+  {
+   "code": "L046",
+   "title": "Fair charges, responsible lending and fraud",
+   "term": 1,
+   "week": 8,
+   "about": "Find out what a loan really costs, what responsible lending means, how to check a credit record, and how to spot and report fraud.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L047",
+   "title": "From branches to agency banking and ATMs",
+   "term": 1,
+   "week": 8,
+   "about": "Banks reach customers through branches, bank agents and ATMs. Compare what each does, what it costs and how to use it safely.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L048",
+   "title": "Mobile and internet banking in Kenya",
+   "term": 1,
+   "week": 8,
+   "about": "Learn how a mobile wallet differs from a bank account, how USSD, apps and internet banking work, what they cost and how to use them safely.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
   }
  ]
 }
