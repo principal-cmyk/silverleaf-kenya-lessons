@@ -282,6 +282,46 @@
    "minutes": 40,
    "questions": 30,
    "audio": true
+  },
+  {
+   "code": "L029",
+   "title": "Master budget, flexible and personal budgets",
+   "term": 1,
+   "week": 5,
+   "about": "A master budget joins all of a business’s budgets, a flexible budget moves with activity, and a personal budget plans one person’s money.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L030",
+   "title": "Steps in preparing a budget",
+   "term": 1,
+   "week": 5,
+   "about": "A budget is prepared in steps: set a goal and a period, find the income, plan the spending, compare and adjust, and then review.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L031",
+   "title": "Estimating income and expenditure",
+   "term": 1,
+   "week": 6,
+   "about": "How to estimate next month’s income from past sales and each cost from a bill or price list, then add a safety margin, using Kenyan prices from 2026.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L032",
+   "title": "Drawing up a budget worked example",
+   "term": 1,
+   "week": 6,
+   "about": "How to draw up a one-month budget table, work out the balance, trace each figure to a source and correct an addition error, using made-up Kenyan businesses.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
   }
  ]
 }
