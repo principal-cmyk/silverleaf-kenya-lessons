@@ -682,6 +682,46 @@
    "minutes": 40,
    "questions": 29,
    "audio": true
+  },
+  {
+   "code": "L069",
+   "title": "Environmental and community activities",
+   "term": 1,
+   "week": 12,
+   "about": "Businesses can protect the environment and help the community; both sides may gain, and each activity needs a plan.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L070",
+   "title": "Fair treatment of workers and customers",
+   "term": 1,
+   "week": 12,
+   "about": "Workers and customers have rights that the law protects; a responsible business meets them first and may then choose to do more.",
+   "minutes": 40,
+   "questions": 28,
+   "audio": true
+  },
+  {
+   "code": "L071",
+   "title": "Challenges of social responsibility",
+   "term": 1,
+   "week": 12,
+   "about": "A business can meet four challenges when it carries out social responsibility: cost, time, competing demands and honesty. Each one can be managed.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L072",
+   "title": "Planning a social responsibility activity",
+   "term": 1,
+   "week": 12,
+   "about": "An activity plan has five parts: aim, team and tasks, budget, risks and permission. Write a strong aim, work out a budget and check the dates against the 2027 calendar.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
   }
  ]
 }
