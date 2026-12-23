@@ -1,0 +1,705 @@
+{
+ "about": "Hosts whose pages may be shown inside the lesson reader. Made by tools/check_embed_hosts.py: run it again to refresh.",
+ "generated": "2026-12-23T19:38:42Z",
+ "origins": [
+  "https://principal-cmyk.github.io"
+ ],
+ "allow": [
+  "faolex.fao.org",
+  "fsdkenya.org",
+  "globalpressjournal.com",
+  "kamis.kilimo.go.ke",
+  "kbc.co.ke",
+  "kra.go.ke",
+  "ngcdf.go.ke",
+  "ntvkenya.co.ke",
+  "sasra.go.ke"
+ ],
+ "manual": {
+  "block": []
+ },
+ "hosts": {
+  "aljazeera.com": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.aljazeera.com/amp/features/2026/4/20/kenyan-women-defy-fishing-taboos-as-climate-change-threatens-lake-victoria",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "businessdailyafrica.com": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.businessdailyafrica.com/bd/corporate/companies/airtel-safaricom-locked-in-business-wallet-price-war-11090840",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: DENY"
+     ],
+     "note": ""
+    },
+    {
+     "url": "https://www.businessdailyafrica.com/bd/corporate/companies/atm-use-hits-all-time-low-on-shift-to-cashless-banking-11010352",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: DENY"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: DENY"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "businessradar.co.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://businessradar.co.ke/how-to-spot-fake-kenyan-banknotes/",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "centralbank.go.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://centralbank.go.ke/currency-operations/",
+     "status": 307,
+     "ok": false,
+     "final": "",
+     "why": [
+      "answered 307",
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    },
+    {
+     "url": "https://centralbank.go.ke/wp-content/uploads/comm_12750/Monetary-Policy-Committee-Meeting-Background-Data-December-10-2026.pdf",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN",
+      "frame-ancestors 'self'"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN",
+    "answered 307",
+    "frame-ancestors 'self'"
+   ],
+   "pdf": true,
+   "unreachable": false
+  },
+  "citizen.digital": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://citizen.digital/article/over-250-workers-jobless-as-nakuru-based-tea-factory-closed-over-poor-roads-n377103",
+     "status": 0,
+     "ok": false,
+     "why": [
+      "could not be reached: The read operation timed out"
+     ]
+    }
+   ],
+   "why": [
+    "could not be reached"
+   ],
+   "pdf": false,
+   "unreachable": true
+  },
+  "co-opbank.co.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.co-opbank.co.ke/investing/fixed-deposit-account/",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN",
+      "frame-ancestors 'self'"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN",
+    "frame-ancestors 'self'"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "crb.metropol.co.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://crb.metropol.co.ke/faq/",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "epra.go.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.epra.go.ke/pump-prices",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": "certificate chain incomplete (headers read without the check)"
+    },
+    {
+     "url": "https://www.epra.go.ke/sites/default/files/2026-03/Biannual%20Statistics%20Report%202025-2026.pdf",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": "certificate chain incomplete (headers read without the check)"
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": true,
+   "unreachable": false
+  },
+  "faolex.fao.org": {
+   "frame": true,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://faolex.fao.org/docs/pdf/ken106440.pdf",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    }
+   ],
+   "why": [],
+   "pdf": true,
+   "unreachable": false
+  },
+  "fsdkenya.org": {
+   "frame": true,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.fsdkenya.org/wp-content/uploads/2023/12/FinAccess-2021-Wave-II-Tracker-June-2023.pdf",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    }
+   ],
+   "why": [],
+   "pdf": true,
+   "unreachable": false
+  },
+  "globalpressjournal.com": {
+   "frame": true,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://globalpressjournal.com/africa/kenya/new-toilets-in-nairobi-slums-yield-cleaner-streets-entrepreneurship-opportunities/index.html",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    }
+   ],
+   "why": [],
+   "pdf": false,
+   "unreachable": false
+  },
+  "helb.co.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.helb.co.ke/repay-loan/",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN",
+      "frame-ancestors 'self'"
+     ],
+     "note": "certificate chain incomplete (headers read without the check)"
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN",
+    "frame-ancestors 'self'"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "investkenya.go.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.investkenya.go.ke/flamingo-horticulture-kenya-reinvests-vat-refunds-to-scale-export-capacity-and-create-2000-jobs/",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "kamis.kilimo.go.ke": {
+   "frame": true,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://kamis.kilimo.go.ke/site/market",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    }
+   ],
+   "why": [],
+   "pdf": false,
+   "unreachable": false
+  },
+  "kbc.co.ke": {
+   "frame": true,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.kbc.co.ke/kenya-commissions-ksh3b-animal-feed-plant-to-boost-milk-production-livestock-exports/",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    }
+   ],
+   "why": [],
+   "pdf": false,
+   "unreachable": false
+  },
+  "kdic.go.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://kdic.go.ke/deposit-insurance",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": "certificate chain incomplete (headers read without the check)"
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "kenyanews.go.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.kenyanews.go.ke/500-women-traders-trained-on-business-management-in-karachuonyo/",
+     "status": 0,
+     "ok": false,
+     "why": [
+      "could not be reached: The read operation timed out"
+     ]
+    },
+    {
+     "url": "https://www.kenyanews.go.ke/?p=169495",
+     "status": 0,
+     "ok": false,
+     "why": [
+      "could not be reached: The read operation timed out"
+     ]
+    }
+   ],
+   "why": [
+    "could not be reached"
+   ],
+   "pdf": false,
+   "unreachable": true
+  },
+  "kenyans.co.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.kenyans.co.ke/news/118513-three-arrested-kwale-over-possession-counterfeit-currency-worth-ksh-17-million",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    },
+    {
+     "url": "https://www.kenyans.co.ke/news/123990-knec-extends-senior-school-cba-registration-deadline-june-15",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "kra.go.ke": {
+   "frame": true,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.kra.go.ke/component/kra_faq/faq/307",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    },
+    {
+     "url": "https://www.kra.go.ke/images/publications/Value-Added-Tax-Act-2026.pdf",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    }
+   ],
+   "why": [],
+   "pdf": true,
+   "unreachable": false
+  },
+  "mwakilishi.com": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://mwakilishi.com/news/2026-02-19/mombasa-adjusts-as-ramadan-shift-life-to-night-hours",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "nation.africa": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://nation.africa/kenya/news/education/cob-warns-of-school-meals-crisis-after-sh3bn-budget-runs-dry-11248448",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: DENY"
+     ],
+     "note": ""
+    },
+    {
+     "url": "https://nation.africa/kenya/news/forgiven-why-two-who-pocketed-cash-mistakenly-sent-via-m-pesa-have-avoided-jail-11136682",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: DENY"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: DENY"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "ngcdf.go.ke": {
+   "frame": true,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://ngcdf.go.ke/wp-content/uploads/2026/03/RFQ-FOR-Water-Tanks-2024-2025.pdf",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    }
+   ],
+   "why": [],
+   "pdf": true,
+   "unreachable": false
+  },
+  "ntvkenya.co.ke": {
+   "frame": true,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://ntvkenya.co.ke/news/kendu-bay-finally-gets-its-first-bank/",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    }
+   ],
+   "why": [],
+   "pdf": false,
+   "unreachable": false
+  },
+  "peopledaily.digital": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://peopledaily.digital/news/knec-reveals-the-10-biggest-mistakes-that-cost-kcse-2025-candidates-marks",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "sasra.go.ke": {
+   "frame": true,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.sasra.go.ke/2026/03/13/empowering-the-future-sasra-takes-financial-literacy-to-khadijah-secondary-school-mombasa/",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    },
+    {
+     "url": "https://www.sasra.go.ke/wp-content/uploads/2023/06/Governance-Guidelines-for-DT-SACCO-Societies.pdf",
+     "status": 200,
+     "ok": true,
+     "final": "",
+     "why": [],
+     "note": ""
+    }
+   ],
+   "why": [],
+   "pdf": true,
+   "unreachable": false
+  },
+  "shellfoundation.org": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://shellfoundation.org/news/how-solar-irrigation-is-transforming-the-lives-of-smallholder-farmers-in-kenya-lessons-and-the-road-ahead/",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "stanbicbank.co.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.stanbicbank.co.ke/static_file/Kenya/Downloadable%20files/Fact%20Sheets/Stanbic_Smart%20Direct%20Account_Factsheet%20(1).pdf",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN",
+      "frame-ancestors 'self' img.youtube.com  https://stbg.stanbicbank.co.ke https://consentcdn.cookie..."
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN",
+    "frame-ancestors 'self' img.youtube.com  https://stbg.stanbicbank.co.ke https://consentcdn.cookie..."
+   ],
+   "pdf": true,
+   "unreachable": false
+  },
+  "teacher.co.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://teacher.co.ke/wp-content/uploads/bsk-pdf-manager/2026/01/GRADE-10-BUSINESS-STUDIES-NOTES-TERM-1-2-3-TEACHER.CO_.KE_.pdf",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": true,
+   "unreachable": false
+  },
+  "the-star.co.ke": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://the-star.co.ke/business/2026-02-11-cheaper-credit-as-cbk-further-cuts-anchor-rate-to-875",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    },
+    {
+     "url": "https://the-star.co.ke/news/2026-06-01-audit-red-flags-livestock-departments-spending",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  },
+  "wipo.int": {
+   "frame": false,
+   "checked": "2026-12-23",
+   "samples": [
+    {
+     "url": "https://www.wipo.int/wipolex/en/text/207673",
+     "status": 200,
+     "ok": false,
+     "final": "",
+     "why": [
+      "X-Frame-Options: SAMEORIGIN"
+     ],
+     "note": ""
+    }
+   ],
+   "why": [
+    "X-Frame-Options: SAMEORIGIN"
+   ],
+   "pdf": false,
+   "unreachable": false
+  }
+ }
+}

@@ -59,6 +59,7 @@
 
   /* ---------- audio: one player for the whole lesson */
   const audio = new Audio(); audio.preload = 'auto';
+  Reader.init({ base: window.BASE || '../', audio, voiceOn: () => !!(cur && cur.hasAudio) });     // the in-page reader (articles, books, pictures); the voice keeps playing while it is open
   let capsOn = read(localStorage, 'slk-caps') !== false;
   let cur = null;                                              // what is on screen: {sc, revealNodes, spans, hasAudio}
   let gateEl = null;                                           // the "answer every question" message of the screen on show
@@ -291,7 +292,12 @@
     fig.append(img);
     if (f.caption || f.credit) {
       const c = el('figcaption'); if (f.caption) c.append(rich(f.caption));
-      if (f.credit) { const cr = el('span', 'credit'); if (f.link) { const a = el('a', '', f.credit); a.href = f.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; cr.append(a); } else cr.textContent = f.credit; c.append(cr); }
+      if (f.credit) {
+        const cr = el('span', 'credit');
+        if (f.link) { const a = el('a', '', f.credit); a.href = f.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; Reader.link(a, { type: 'picture', src: img.src, alt: f.alt || '', caption: f.caption || '', credit: f.credit, url: f.link }); cr.append(a); }
+        else cr.textContent = f.credit;
+        c.append(cr);
+      }
       fig.append(c);
     }
     return fig;
@@ -343,28 +349,16 @@
       }
       case 'figure': n = figure(b); break;
       case 'gallery': n = el('div', 'b-gallery'); b.items.forEach(f => n.append(figure(f))); break;
-      case 'video': {
-        n = el('div', 'src video');
-        n.append(el('div', 'meta', `Video · ${b.channel}`), el('h3', '', b.title), el('p', 'hint', `Watch from ${mmss(b.start)} to ${mmss(b.end)}.`));
-        const box = el('div', 'video'); const f = el('iframe');
-        f.src = `https://www.youtube-nocookie.com/embed/${b.id}?start=${b.start}&end=${b.end}&rel=0&modestbranding=1&playsinline=1`;
-        f.title = b.title; f.loading = 'lazy'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
-        f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
-        box.append(f); n.append(box);
-        const look = el('div', 'look'); look.append(el('b', '', 'Look and listen for: '), rich(b.look)); n.append(look);
-        const a = el('a', '', 'Open on YouTube ↗'); a.href = `https://www.youtube.com/watch?v=${b.id}&t=${b.start}s`; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        const p = el('p', 'hint'); p.append(a); n.append(p);
-        break;
-      }
+      case 'video': n = Reader.videoNode(b); break;
       case 'link': {
         n = el('div', 'src'); n.append(el('div', 'meta', `${b.outlet} · ${b.date}`), el('h3', '', b.title));
-        const a = el('a', 'btn small', 'Open the article ↗'); a.href = b.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; n.append(a);
+        const a = el('a', 'btn small', 'Open the article'); a.href = b.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; Reader.link(a, { type: 'article', url: b.url, title: b.title, outlet: b.outlet, date: b.date, look: b.look, facts: b.facts }); n.append(a);
         const look = el('div', 'look'); look.append(el('b', '', 'Find: '), rich(b.look)); n.append(look);
         n.append(factFile(b.facts)); break;
       }
       case 'book': {
         n = el('div', 'src book'); n.append(el('div', 'meta', /\bnotes\b/i.test(b.title || '') ? 'Notes stop' : 'Textbook stop'), el('h3', '', b.title), el('p', '', b.where));
-        if (b.url) { const a = el('a', 'btn small', 'Open the book page ↗'); a.href = b.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; n.append(a); }
+        if (b.url) { const a = el('a', 'btn small', 'Open the book page'); a.href = b.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; Reader.link(a, { type: 'book', url: b.url, title: b.title, where: b.where, look: b.look, facts: b.facts, factsLabel: 'No book with you? Use this fact file' }); n.append(a); }
         const look = el('div', 'look'); look.append(el('b', '', 'Find: '), rich(b.look)); n.append(look);
         n.append(factFile(b.facts, 'No book with you? Use this fact file')); break;
       }
@@ -889,6 +883,7 @@
   addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     if (e.defaultPrevented || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (Reader.isOpen() || document.querySelector('.src.video.theatre')) return;      // the reader panel or the larger video view is open: the lesson behind it stays where it is
     if (needsArrows(e.target)) return;
     e.preventDefault();
     if (e.key === 'ArrowRight') goNext(); else goBack();
