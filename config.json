@@ -852,6 +852,56 @@
    "minutes": 40,
    "questions": 29,
    "audio": true
+  },
+  {
+   "code": "L086",
+   "title": "Management and sources of finance",
+   "term": 2,
+   "week": 2,
+   "about": "How partners run a business together, how a majority decides, how an allowance works, and where a partnership finds money.",
+   "minutes": 40,
+   "questions": 28,
+   "audio": true
+  },
+  {
+   "code": "L087",
+   "title": "Advantages of partnership",
+   "term": 2,
+   "week": 2,
+   "about": "Why partners can start with more money, share skills, risk and work, and when a partnership is better than a sole proprietorship.",
+   "minutes": 40,
+   "questions": 28,
+   "audio": true
+  },
+  {
+   "code": "L088",
+   "title": "Disadvantages of partnership and a case study",
+   "term": 2,
+   "week": 2,
+   "about": "The four main disadvantages of a partnership (debts, one partner binding the others, disputes, break-up) and a case study that tests them.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L089",
+   "title": "What is a co-operative society",
+   "term": 2,
+   "week": 2,
+   "about": "A co-operative society is owned and run by its members, and each member has one vote. Learn what Kenyan law says, the seven principles and who registers a society.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L090",
+   "title": "Types of co-operatives in Kenya",
+   "term": 2,
+   "week": 2,
+   "about": "Co-operatives are formed around a need that members share. Learn the six types in the Grade 10 notes, what each does, and which ones the Sacco regulator Sasra supervises.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
   }
  ]
 }
