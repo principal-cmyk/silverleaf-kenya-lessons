@@ -352,6 +352,7 @@ figcaption .credit{display:block;font-size:.78rem}
   .rail-tab:focus-visible{outline-color:#ffd24a}
   .rail-tab[aria-expanded=true]{left:var(--rail-w)}
   .rail-tab .rt-t{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+  .rail-tab::before{content:"";position:absolute;top:-10px;bottom:-10px;left:0;right:-14px}      /* a bigger target for a finger; the tab looks the same */
   .here{display:none}
   .titlebox{display:flex}
   .stages{display:none}
