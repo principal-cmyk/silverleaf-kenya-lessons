@@ -902,6 +902,66 @@
    "minutes": 40,
    "questions": 29,
    "audio": true
+  },
+  {
+   "code": "L091",
+   "title": "Formation and registration",
+   "term": 2,
+   "week": 3,
+   "about": "How a group becomes a registered co-operative society: ten qualified people, by-laws, an application, the Commissioner’s decision, the certificate and the first meeting.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L092",
+   "title": "Management, finance and advantages",
+   "term": 2,
+   "week": 3,
+   "about": "Who runs a co-operative society, where its money comes from, how a surplus becomes a bonus, a dividend and a reserve, and the advantages that the Grade 10 notes list.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L093",
+   "title": "Disadvantages and co-operative case study",
+   "term": 2,
+   "week": 3,
+   "about": "The six disadvantages of a co-operative society in the Grade 10 notes, tested against a real case, the 2026 wind-up of KUSCCO, and the safeguards in the Act.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L094",
+   "title": "Comparing the three forms of ownership",
+   "term": 2,
+   "week": 3,
+   "about": "The three forms compared on liability, capital, control, profit, continuity and registration, using the two Acts and 2026 Sacco news.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L095",
+   "title": "Role of these businesses in the economy",
+   "term": 2,
+   "week": 3,
+   "about": "How sole proprietorships, partnerships and co-operatives help the economy, and what national figures can and cannot show about it.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L096",
+   "title": "Ownership unit review",
+   "term": 2,
+   "week": 3,
+   "about": "Review lessons 79 to 95: sort clues by form, compare the three forms side by side, choose a form for new cases, then take the mastery check.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
   }
  ]
 }
