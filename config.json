@@ -802,6 +802,56 @@
    "minutes": 40,
    "questions": 31,
    "audio": true
+  },
+  {
+   "code": "L081",
+   "title": "Management and sources of finance",
+   "term": 2,
+   "week": 1,
+   "about": "How a sole proprietor manages the business, where the money can come from (own money, family, credit, loans, funds), and how to choose a source.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L082",
+   "title": "Advantages of sole proprietorship",
+   "term": 2,
+   "week": 1,
+   "about": "Four advantages of running a business alone, and the limit that goes with each one.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L083",
+   "title": "Disadvantages and case study",
+   "term": 2,
+   "week": 1,
+   "about": "Four disadvantages of running a business alone, ways to reduce each one, and a made-up case study that puts them together.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L084",
+   "title": "What is a partnership",
+   "term": 2,
+   "week": 1,
+   "about": "Two or more people own and run a partnership together. Learn what Kenyan law says, how profit is shared and what a deed contains.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L085",
+   "title": "Formation of a partnership in Kenya",
+   "term": 2,
+   "week": 2,
+   "about": "The usual steps to start a partnership in Kenya: a deed, each partner’s PIN, a registered business name, the partnership’s own PIN and a county permit.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
   }
  ]
 }
