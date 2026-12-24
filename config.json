@@ -782,6 +782,26 @@
    "minutes": 40,
    "questions": 34,
    "audio": true
+  },
+  {
+   "code": "L079",
+   "title": "What is a sole proprietorship",
+   "term": 2,
+   "week": 1,
+   "about": "One owner puts in the money, keeps the profit, bears the loss and is personally responsible for the debts. Work out what that means in shillings.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L080",
+   "title": "Formation of a sole proprietorship in Kenya",
+   "term": 2,
+   "week": 1,
+   "about": "The steps to start a sole proprietorship in Kenya: a KRA PIN, a registered business name, a county permit, and an extra licence for some trades.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
   }
  ]
 }
