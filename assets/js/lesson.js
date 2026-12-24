@@ -1,7 +1,9 @@
 /* The lesson player: five stages (Engage, Explore, Explain, Elaborate, Evaluate), narration, evidence, questions and results.
    Moving about: Home, Back and Next buttons, the Left and Right arrow keys, and a list of the lesson's screens.
    A finished lesson opens in REVIEW mode: every screen can be read and every question tried again, but nothing is saved or sent and
-   no new attempt starts. "Start this lesson again" is the only way to begin a fresh attempt. */
+   no new attempt starts. "Start this lesson again" is the only way to begin a fresh attempt.
+   On a first run a question that the page marks (choice, multi, number, text, order, match, in a check, an "apply it" or the mastery check) gives 3 tries
+   a round; the third miss sends the learner back to the explanation, and nobody goes on until the question is answered right (see RETRY below). */
 (async function () {
   'use strict';
   const { $, el, read, write, rich } = K;
@@ -9,6 +11,11 @@
   const MODE_LABEL = { predict: 'Your prediction', check: 'Check your understanding', apply: 'Apply it', quiz: 'Mastery check', reflect: 'Think about it' };
   const MEDIA = new Set(['figure', 'gallery', 'video', 'link', 'book']);          // shown beside the text on a wide screen
   const REFLECT_THANKS = 'Your honest answer helps you see what to learn next.';
+  /* The retry rule. tries: tries in one round. wait: seconds after the send-back before the question can be tried again. auto: ms before the player
+     goes back to the explanation by itself. guided: after this many trips back the answer is shown on the card (so a wrong key can never trap anyone).
+     tap: ms in which a second tap on "Check my answer" counts as the same try. */
+  const RETRY = { tries: 3, wait: 10, auto: 2500, guided: 2, tap: 600 };
+  const RETRY_MODES = new Set(['check', 'apply', 'quiz']), RETRY_KINDS = new Set(['choice', 'multi', 'number', 'text', 'order', 'match']);
   const main = $('#main');
   const fail = text => { main.replaceChildren(el('p', 'card', text)); };
   if (!$('#rail') || !$('#tNext') || !$('#again')) { fail('This page is out of date. Reload it (press Ctrl+R, or pull down on a phone) to carry on.'); return; }   // an old copy of the page was kept by the browser
@@ -445,13 +452,28 @@
     }
   }
 
+  /* ---------- the retry rule: which questions, and where "back to the explanation" is */
+  const retryOn = q => RETRY_MODES.has(q.mode) && RETRY_KINDS.has(q.kind) && keyed(q);
+  function backTarget(x) {                                     // x: {q, i}. The screen that explains the answer: the question's own review link (this screen or an earlier one), else the nearest screen at or before it that has content
+    const r = SBY[x.q.review];
+    if (r !== undefined && r <= x.i) return r;
+    for (let k = x.i; k >= 0; k--) if ((SCREENS[k].blocks || []).length) return k;
+    for (let k = x.i; k >= 0; k--) if ((SCREENS[k].narration || []).length) return k;
+    return x.i;
+  }
+  const shorten = (t, n) => { const s = String(t || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; const cut = s.slice(0, n), sp = cut.lastIndexOf(' '); return (sp > n * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:.\-\u2013]+$/, '') + '\u2026'; };
+  const plain = t => String(t === undefined || t === null ? '' : t).replace(/\*\*/g, '').replace(/[.\s]+$/, '');
+  const focusFirst = node => { const f = node.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),.chipbtn:not([disabled])'); if (f) f.focus(); };
+  const sentBack = id => { const a = S.ans[id]; return !!a && a.redo === true && !a.done; };            // the learner was sent back from this question and it is still waiting to be tried again
+  const owing = i => (REVIEW ? null : QS.find(x => x.i !== i && retryOn(x.q) && sentBack(x.q.id) && backTarget(x) === i) || null);     // the question (if any) that sent the learner back to screen i
+
   /* ---------- one question
      'run' (first run): answers are saved. 'review' (finished lesson): the saved answer, the right answer and the reason are shown, the
      question may be tried again as practice, and nothing is saved or sent. */
   function questionNode(item, refresh, view) {
     const q = item.q;
     if (view === 'review') return recapNode(q);
-    const wrap = el('section', 'q ' + q.mode);
+    const wrap = el('section', 'q ' + q.mode); wrap.dataset.qid = q.id;
     liveQuestion(wrap, q, S.ans[q.id] || (S.ans[q.id] = { done: false, tries: 0 }), refresh, { persist: true });
     return wrap;
   }
@@ -476,29 +498,33 @@
   }
   function liveQuestion(wrap, q, st, refresh, o) {             // o: {persist, practice, again, back}
     const mode = o.practice && q.mode === 'quiz' ? 'check' : q.mode;
+    const rule = !!o.persist && !o.practice && retryOn(q);     // the retry rule applies: a first run, and a question the page marks
+    const item = QBY[q.id], aim = rule ? backTarget(item) : -1, own = aim === item.i, aimName = rule ? screenName(SCREENS[aim]) : '';
     wrap.append(el('div', 'qn', MODE_LABEL[q.mode] || ''));
     if (o.practice) wrap.append(el('div', 'practice-tag', 'Practice: this try is not saved'));
     const prompt = el('p', 'prompt'); prompt.append(rich(q.prompt)); wrap.append(prompt);
     const fb = el('div'); fb.setAttribute('aria-live', 'polite');
-    const bar = el('div', 'row');
+    const bar = el('div', 'row'), rrow = el('div', 'row retry-row'); rrow.hidden = true;     // rrow: the buttons that belong to the "sent back" states
     const submit = el('button', 'btn primary', q.kind === 'open' ? 'Show the model answer, then mark myself' : mode === 'predict' ? 'Lock in my prediction' : mode === 'quiz' ? 'Save my answer' : mode === 'reflect' ? 'Save' : 'Check my answer');
     submit.type = 'button'; submit.disabled = true;
     let ctl;
     const onInput = () => { submit.disabled = st.done || ctl.get() === null; };
     ctl = makeControl(q, onInput);
-    wrap.append(ctl.node, bar, fb); bar.append(submit);
+    wrap.append(ctl.node, bar, fb, rrow); bar.append(submit);
     const say = (cls, label, text, readAgain) => sayInto(fb, q, cls, label, text, readAgain);
 
     function finish(res, score, max, ok) {
       Object.assign(st, { done: true, res, score, max, ok });
       if (o.persist) save();
+      if (rule) { halt(); rrow.hidden = true; }
       ctl.lock(); submit.hidden = true; final(); refresh();
       if (o.practice) practiceButtons();
     }
     function final() {
       if (q.kind === 'open') { ctl.showModel(st, q, true); }
       const res = st.res;
-      if (mode === 'predict') say('saved', 'Locked in.', 'You will test it against the evidence soon.');
+      if (rule && st.ok === true) say('ok', st.rounds > 0 ? 'Correct. Now you have it.' : res === 'second' || st.total > 1 ? 'Correct this time.' : 'Correct.', mode === 'quiz' ? '' : q.why);     // right, under the retry rule
+      else if (mode === 'predict') say('saved', 'Locked in.', 'You will test it against the evidence soon.');
       else if (mode === 'reflect') say('saved', 'Thank you.', REFLECT_THANKS);
       else if (mode === 'quiz') say('saved', 'Answer saved.', q.kind === 'open' ? `You gave yourself ${st.score} of ${st.max}.` : '');
       else if (q.kind === 'open') say('saved', `You gave yourself ${st.score} of ${st.max}.`, q.why || '');
@@ -510,8 +536,84 @@
     function practiceButtons() {
       bar.append(button('btn small ghost', 'Try again', null, o.again), button('btn small ghost', 'Show the saved answer', null, o.back));
     }
+
+    /* ---- the retry rule: up to 3 tries a round. The third miss does not finish the question: the learner goes back to the explanation, and the
+       question comes back (after a short wait) until it is answered right. All of it is kept in st (tries, total, rounds, redo, redoAt, t1, wrong),
+       so a reload, or a trip to another screen, loses nothing. */
+    let phase = 'ask', tick = 0, auto = 0, tapped = 0, lastTry = '';     // phase: 'ask' | 'sending' (the third-try message) | 'redo' (sent back: wait, then try again). tapped, lastTry: when and what the last try was
+    const left = () => RETRY.tries - (st.tries || 0);
+    const guided = () => (st.rounds || 0) >= RETRY.guided;      // the safety net: from the third round the answer is on the card, and there is no limit
+    const secs = () => Math.max(0, Math.min(RETRY.wait, Math.ceil(((st.redoAt || 0) + RETRY.wait * 1000 - Date.now()) / 1000)));
+    const HOW = { choice: 'Choose it to carry on.', multi: 'Tick them to carry on.', number: 'Type it to carry on.', text: 'Type it to carry on.', order: 'Put the items in that order to carry on.', match: 'Match them like that to carry on.' };
+    const halt = () => { clearInterval(tick); clearTimeout(auto); };
+    const guide = lead => { say('show', lead + 'The answer is: ' + plain(answerText(q)) + '.', [q.why, HOW[q.kind]].filter(Boolean).join(' ')); ctl.reveal(q, true); };
+    const missNote = () => {                                   // after a miss: how many tries are left (and the hint, except in the mastery check)
+      if (guided()) return guide('Not quite. ');
+      say('hint', 'Not quite.', 'Try again. You have ' + left() + (left() === 1 ? ' try' : ' tries') + ' left.' + (mode !== 'quiz' && q.hint ? ' Hint: ' + q.hint : ''));
+    };
+    function attempt(v, m) {                                   // one try
+      const n = (st.tries || 0) + 1;
+      if (!st.t1 && !st.total && !st.tries) st.t1 = { score: m.score, max: m.max, ok: m.ok, val: v };     // the very first try ever: in the mastery check it alone sets the score
+      st.total = (st.total || st.tries || 0) + 1; st.tries = n;
+      if (m.ok) return won(n, m);
+      st.wrong = (st.wrong || []).concat([v]);
+      ctl.miss(v);
+      if (!guided() && n >= RETRY.tries) return sendBack();
+      missNote(); save(); onInput();
+      if (document.activeElement === submit) focusFirst(ctl.node);
+    }
+    function won(n, m) {                                       // the right answer, and how it is recorded (the words and the fields are the old ones)
+      const t = st.t1 || m;
+      if (mode === 'quiz') return finish(t.ok ? 'right' : t.score > 0 ? 'partial' : 'wrong', t.score, t.max, true);      // the first try sets the score
+      if ((st.rounds || 0) > 0) return finish('shown', 0, 1, true);                                                      // right, but only after the explanation again
+      return finish(n === 1 ? 'first' : 'second', n === 1 ? 1 : 0.5, 1, true);
+    }
+    function sendBack() {                                      // the third miss: the question is not finished; back to the explanation, then the question again
+      Object.assign(st, { redo: true, redoAt: Date.now(), rounds: (st.rounds || 0) + 1 });
+      save(); phase = 'sending'; draw();
+    }
+    function goThere() {                                       // to the explanation: another screen, or up to the top of this one
+      clearTimeout(auto); phase = 'redo';
+      if (own) {
+        draw(); scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+        const h = $('#screen h2'); if (h) focusTitle(h);
+      } else if (!goTo(aim, { voice: true })) draw();
+    }
+    function reopen() {                                        // "Try the question again": a new round
+      if (!st.redo || secs() > 0) return;
+      Object.assign(st, { redo: false, tries: 0, wrong: [] }); save();
+      phase = 'ask'; ctl.reset(); draw();
+      if (guided()) guide(''); else say('saved', 'You have ' + RETRY.tries + ' tries.', '');
+      onInput(); focusFirst(ctl.node);
+    }
+    function draw() {                                          // the card in the state it is in: asking, or sent back
+      halt();
+      const sent = !!st.redo && !st.done;
+      ctl.node.hidden = sent; bar.hidden = sent; rrow.replaceChildren(); rrow.hidden = !sent;
+      if (!sent) return;
+      if (phase === 'sending') {                               // the third try has just been missed: say so, then go back by itself
+        say('show', 'That was your third try.', `Let's go back to "${aimName}" and look at it again. Then you can try this question again.`);
+        const go = button('btn primary small', 'Go there now', null, goThere); rrow.append(go); go.focus();
+        auto = setTimeout(() => { if (phase === 'sending' && st.redo && !st.done && wrap.isConnected && HERE === item.i) goThere(); }, RETRY.auto);
+        return;
+      }
+      say('show', 'Read or listen to ' + (own ? 'the explanation above' : `"${aimName}"`) + ' again.', 'Then try the question again.');
+      const go = button('btn primary', 'Try the question again', null, reopen), note = el('span', 'retry-count');
+      note.setAttribute('aria-hidden', 'true'); rrow.append(go, note);                 // the count is for the eyes; a screen reader is told once, when the wait is over
+      if (!own) rrow.append(button('btn small ghost', 'Read again: ' + aimName, null, () => goTo(aim)));
+      const waited = secs() > 0;
+      const paint = () => {
+        const s = secs(); go.disabled = s > 0;
+        if (s > 0) { note.textContent = 'You can try again in ' + s + ' s'; return; }
+        clearInterval(tick);
+        if (waited) { note.textContent = 'You can try again now'; announce('You can try again now'); }
+      };
+      paint(); if (waited) tick = setInterval(() => { if (!wrap.isConnected) clearInterval(tick); else paint(); }, 250);
+    }
+
     submit.addEventListener('click', () => {
       const v = ctl.get(); if (v === null || st.done) return;
+      if (rule && (st.redo || (Date.now() - tapped < RETRY.tap && JSON.stringify(v) === lastTry))) return;       // sent back: nothing to check. The same answer twice in a moment is a double tap: one try.
       st.val = v;
       if (q.kind === 'open') {
         if (!ctl.modelShown()) { ctl.showModel(st, q, false, (score) => finish('saved', score, q.marks || 1, null), o.practice ? 'Done' : 'Save my marks'); submit.hidden = true; if (o.persist) save(); return; }
@@ -520,6 +622,7 @@
       const m = mark(q, v);
       if (mode === 'predict') return finish('saved', 0, 0, keyed(q) ? m.ok : null);
       if (mode === 'reflect') return finish('saved', 0, 0, null);
+      if (rule) { tapped = Date.now(); lastTry = JSON.stringify(v); return attempt(v, m); }
       if (mode === 'quiz') return finish(m.ok ? 'right' : m.score > 0 ? 'partial' : 'wrong', m.score, m.max, m.ok);
       st.tries++;
       if (m.ok) return finish(st.tries === 1 ? 'first' : 'second', st.tries === 1 ? 1 : 0.5, 1, true);
@@ -528,8 +631,10 @@
     });
 
     if (st.done) { ctl.set(st.val); ctl.lock(); submit.hidden = true; final(); }
+    else if (rule && st.redo) { phase = 'redo'; draw(); }       // sent back before a reload (or before the learner went to another screen)
+    else if (rule && (guided() || st.tries > 0)) { ctl.strike(st.wrong); if (st.tries > 0) missNote(); else guide(''); onInput(); }       // in the middle of a round: the struck-out options come back
     else if (st.val !== undefined && st.tries === 0 && q.kind === 'open') { ctl.set(st.val); onInput(); }
-    else if (st.tries === 1 && q.hint) { say('hint', 'Not quite.', 'Hint: ' + q.hint + ' Try again.'); onInput(); }
+    else if (!rule && st.tries === 1 && q.hint) { say('hint', 'Not quite.', 'Hint: ' + q.hint + ' Try again.'); onInput(); }
   }
   function recapNode(q) {                                      // review: the saved answer, the right answer and why, and a way to try again
     const wrap = el('section', 'q recap ' + q.mode);
@@ -548,11 +653,12 @@
   }
   function recap(wrap, q, tryFn) {
     const saved = S.finished ? S.ans[q.id] : null;             // only this device's finished attempt has saved answers
-    const st = saved && saved.done ? saved : null, has = !!st && st.val !== undefined;
+    const st = saved && saved.done ? saved : null;
+    const val = !st ? undefined : q.mode === 'quiz' && st.t1 && st.t1.val !== undefined ? st.t1.val : st.val, has = val !== undefined;      // the mastery check counts the first try, so that is the answer shown
     wrap.append(el('div', 'qn', MODE_LABEL[q.mode] || ''));
     const prompt = el('p', 'prompt'); prompt.append(rich(q.prompt)); wrap.append(prompt);
     const ctl = makeControl(q, () => {});
-    if (has) ctl.set(st.val);
+    if (has) ctl.set(val);
     ctl.lock();
     if (q.kind === 'open' && !has) ctl.node.querySelector('textarea').hidden = true;
     if (has || q.kind === 'choice' || q.kind === 'multi' || q.kind === 'open') wrap.append(ctl.node);
@@ -568,7 +674,7 @@
     } else {
       const good = !!st && (st.res === 'first' || st.res === 'second' || st.res === 'right');
       if (good) sayInto(fb, q, 'ok', st.res === 'second' ? 'Correct this time.' : 'Correct.', q.why);
-      else sayInto(fb, q, 'show', (st && st.res === 'partial' ? `You scored ${st.score} of ${st.max}. ` : '') + 'The answer is: ' + String(answerText(q)).replace(/[.\s]+$/, '') + '.', q.why, true);
+      else sayInto(fb, q, 'show', (st && st.res === 'shown' && st.ok === true ? 'You needed the explanation again for this one. ' : '') + (st && st.res === 'partial' ? `You scored ${st.score} of ${st.max}. ` : '') + 'The answer is: ' + String(answerText(q)).replace(/[.\s]+$/, '') + '.', q.why, true);
       ctl.reveal(q, good);
     }
     if (tryFn) { const act = el('div', 'rq-actions'); act.append(button('btn small ghost', 'Try this question again', null, tryFn)); wrap.append(act); }
@@ -588,7 +694,9 @@
       set: v => { const a = Array.isArray(v) ? v : [v]; inputs.forEach(([x, l]) => { x.checked = a.includes(+x.value); l.classList.toggle('on', x.checked); }); },
       lock: () => inputs.forEach(([x]) => { x.disabled = true; }),
       miss: v => { const a = Array.isArray(v) ? v : [v]; if (!multi) inputs.forEach(([x, l]) => { if (a.includes(+x.value)) { l.classList.add('wrong'); l.classList.remove('on'); x.checked = false; x.disabled = true; } }); else inputs.forEach(([x, l]) => { x.checked = false; l.classList.remove('on'); }); },
-      reveal: (qq, good) => { const right = Array.isArray(qq.a) ? qq.a : [qq.a]; inputs.forEach(([x, l]) => { if (right.includes(+x.value)) l.classList.add('right'); else if (x.checked) l.classList.add('wrong'); }); }
+      reveal: (qq, good) => { const right = Array.isArray(qq.a) ? qq.a : [qq.a]; inputs.forEach(([x, l]) => { if (right.includes(+x.value)) l.classList.add('right'); else if (x.checked) l.classList.add('wrong'); }); },
+      reset: () => inputs.forEach(([x, l]) => { x.checked = false; x.disabled = false; l.classList.remove('on', 'wrong', 'right'); }),                                       // a new round: every option free and unselected
+      strike: list => { if (!multi) (list || []).forEach(v => inputs.forEach(([x, l]) => { if (+x.value === v) { l.classList.add('wrong'); l.classList.remove('on'); x.checked = false; x.disabled = true; } })); }     // the wrong options of this round, after a reload
     };
   }
   function textControl(q, onInput) {
@@ -599,7 +707,7 @@
     row.append(inp); if (q.unit) row.append(el('span', '', q.unit));
     if (q.kind === 'text') row.style.maxWidth = '420px';
     inp.addEventListener('input', onInput);
-    return { node: row, get: () => (inp.value.trim() ? inp.value.trim() : null), set: v => { inp.value = v === null || v === undefined ? '' : v; }, lock: () => { inp.disabled = true; }, miss: () => { inp.select(); }, reveal: () => {} };
+    return { node: row, get: () => (inp.value.trim() ? inp.value.trim() : null), set: v => { inp.value = v === null || v === undefined ? '' : v; }, lock: () => { inp.disabled = true; }, miss: () => { inp.select(); }, reveal: () => {}, reset: () => { inp.value = ''; inp.disabled = false; }, strike: () => {} };
   }
   function orderControl(q, onInput) {
     const node = el('div'), pool = el('div', 'pool'), picked = el('div', 'picked'), btns = new Map(), chosen = [];
@@ -618,7 +726,8 @@
       node, get: () => (chosen.length === q.items.length ? chosen.slice() : null),
       set: v => { chosen.length = 0; (v || []).forEach(t => { chosen.push(t); if (btns.get(t)) btns.get(t).disabled = true; }); draw(); },
       lock: () => { locked = true; btns.forEach(b => { b.disabled = true; }); },
-      miss: () => { chosen.length = 0; btns.forEach(b => { b.disabled = false; }); draw(); }, reveal: () => {}
+      miss: () => { chosen.length = 0; btns.forEach(b => { b.disabled = false; }); draw(); }, reveal: () => {},
+      reset: () => { chosen.length = 0; btns.forEach(b => { b.disabled = false; }); draw(); }, strike: () => {}
     };
   }
   function matchControl(q, onInput) {
@@ -633,7 +742,7 @@
     return {
       node, get: () => (sels.every(s => s.value) ? sels.map(s => s.value) : null),
       set: v => { (v || []).forEach((x, i) => { sels[i].value = x; }); }, lock: () => sels.forEach(s => { s.disabled = true; }),
-      miss: () => {}, reveal: () => {}
+      miss: () => {}, reveal: () => {}, reset: () => sels.forEach(s => { s.value = ''; s.disabled = false; }), strike: () => {}
     };
   }
   function openControl(q, onInput) {
@@ -662,7 +771,13 @@
   }
 
   /* ---------- a screen */
-  function show(i, opt) {
+  function backBanner(x, hasAudio) {                           // under the heading of the screen a missed question sent the learner back to: what happened, and the way back to the question
+    const b = el('section', 'retry-banner'); b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'A question is waiting for you');
+    b.append(el('p', '', `You are here again because of a question you missed: "${shorten(x.q.prompt, 90)}". Read this part again${hasAudio ? ', or press Play to hear it' : ''}. When you are ready, go back to your question.`));
+    b.append(button('btn primary small', 'Back to my question', null, () => goTo(x.i, { toQuestion: x.q.id })));
+    return b;
+  }
+  function show(i, opt) {                                      // opt: {focus: false (leave the focus), voice: true (start the voice on a screen read before), toQuestion: the id of a question to scroll to}
     opt = opt || {};
     stopAudio();
     const prevMax = S.max;
@@ -677,6 +792,8 @@
     const h2 = el('h2', '', sc.title); card.append(h2);
     const narr = (sc.narration || []).map(shownText);
     const hasAudio = !!T[sc.id] && narr.length > 0, autoplay = hasAudio && !replay;
+    const owed = owing(i);                                     // a missed question sent the learner here: say so, and offer the way back (worked out from the saved state, so it also shows after a reload)
+    if (owed) card.append(backBanner(owed, hasAudio));
     const grid = el('div', 'screen-grid blocks'), revealNodes = [];
     let rows = 0, aside = null;
     const put = n => { grid.append(n); rows++; return n; };
@@ -721,7 +838,8 @@
     main.replaceChildren(card);
     scrollTo(0, 0);
     if (opt.focus !== false) focusTitle(h2);
-    if (autoplay) playScreen(sc, true); else { if (hasAudio) playScreen(sc, false); revealNow(); }
+    if (opt.toQuestion) { const w = card.querySelector(`[data-qid="${opt.toQuestion}"]`); if (w) w.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }); }     // back to the question that was missed
+    if (autoplay) playScreen(sc, true); else { if (hasAudio) playScreen(sc, !!opt.voice); revealNow(); }
   }
 
   function revisitView(sc, put, refresh, readOnly) {
@@ -891,10 +1009,10 @@
     r.append(el('p', '', `${me.name}${me.cls ? ' · class ' + me.cls : ''} · ${new Date().toLocaleDateString('en-KE', { day: 'numeric', month: 'long', year: 'numeric' })} · Grade 10 Business Studies`));
     r.append(el('p', '', `Mastery check: ${m.ev.score} of ${m.ev.max} (${m.ev.pct}%). Level: ${m.level.code} ${m.level.name}. Predictions supported: ${m.pred.right} of ${m.pred.total}. Time: ${m.minutes} minutes.`));
     r.append(el('h2', '', 'Mastery check, question by question'));
-    const t = el('table'), h = el('tr'); ['Question', 'Your answer', 'Correct answer', 'Result'].forEach(x => h.append(el('th', '', x))); t.append(h);
+    const t = el('table'), h = el('tr'); ['Question', 'Your first answer', 'Correct answer', 'Result'].forEach(x => h.append(el('th', '', x))); t.append(h);     // the result is for the first try, so the first answer is the one shown
     QS.filter(x => x.q.mode === 'quiz').forEach(({ q }) => {
-      const a = S.ans[q.id] || {}, tr = el('tr');
-      [q.prompt.replace(/\*\*/g, ''), q.kind === 'open' ? String(a.val || '') : valueText(q, a.val), q.kind === 'open' ? q.model : answerText(q), a.res === 'right' ? 'Right' : a.res === 'partial' ? 'Partly' : q.kind === 'open' ? `${a.score}/${a.max}` : 'Wrong'].forEach(x => tr.append(el('td', '', x)));
+      const a = S.ans[q.id] || {}, tr = el('tr'), first = a.t1 && a.t1.val !== undefined ? a.t1.val : a.val;
+      [q.prompt.replace(/\*\*/g, ''), q.kind === 'open' ? String(a.val || '') : valueText(q, first), q.kind === 'open' ? q.model : answerText(q), a.res === 'right' ? 'Right' : a.res === 'partial' ? 'Partly' : q.kind === 'open' ? `${a.score}/${a.max}` : 'Wrong'].forEach(x => tr.append(el('td', '', x)));
       t.append(tr);
     });
     r.append(t);
