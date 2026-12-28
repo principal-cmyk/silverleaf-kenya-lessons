@@ -962,6 +962,26 @@
    "minutes": 40,
    "questions": 31,
    "audio": true
+  },
+  {
+   "code": "L097",
+   "title": "Entrepreneurial skills",
+   "term": 2,
+   "week": 4,
+   "about": "Seven skills that entrepreneurs use, how to spot them in real Kenyan businesses, and how a skill can be learned and improved.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L098",
+   "title": "Skills and economic growth",
+   "term": 2,
+   "week": 4,
+   "about": "How new and growing businesses create jobs, add competition, put resources to work and raise living standards, and how an entrepreneurial skill leads to each of these.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
   }
  ]
 }
