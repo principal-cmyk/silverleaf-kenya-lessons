@@ -1102,6 +1102,106 @@
    "minutes": 40,
    "questions": 29,
    "audio": true
+  },
+  {
+   "code": "L111",
+   "title": "Land and labour",
+   "term": 2,
+   "week": 6,
+   "about": "Land and labour as factors of production: what each is, rent and wages, how they differ, and skilled and unskilled labour, with Kenyan evidence.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L112",
+   "title": "Capital and enterprise",
+   "term": 2,
+   "week": 6,
+   "about": "Capital is human-made, not money; fixed and working capital; interest; the entrepreneur’s role, the risk and profit or loss.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L113",
+   "title": "Continuous Assessment Test 2",
+   "term": 2,
+   "week": 6,
+   "about": "Your second test, on types of business ownership, entrepreneurship and production: how the marks are given, then eight items on lessons 79 to 112.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L114",
+   "title": "CAT 2 marking and feedback",
+   "term": 2,
+   "week": 6,
+   "about": "Find out where the marks of your second test were won and lost, mark made-up answers with a marking scheme, fix a weak answer, and write one goal for next time.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L115",
+   "title": "Fixed and variable costs",
+   "term": 2,
+   "week": 7,
+   "about": "The two kinds of cost in a production unit, and how total cost is built from both, using a made-up brick yard and real Kenyan cases.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L116",
+   "title": "Total, average and marginal cost",
+   "term": 2,
+   "week": 7,
+   "about": "Total, average and marginal cost from a cost table, and why a price must cover the average cost, with a made-up brick yard and Kenyan evidence.",
+   "minutes": 40,
+   "questions": 28,
+   "audio": true
+  },
+  {
+   "code": "L117",
+   "title": "Division of labour and specialisation",
+   "term": 2,
+   "week": 7,
+   "about": "How splitting work into tasks lets workers specialise, why output can rise and what can go wrong, with a Nairobi phone plant and made-up workshops.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L118",
+   "title": "Effects on productivity and the economy",
+   "term": 2,
+   "week": 7,
+   "about": "How dividing work can raise output per worker and lower average cost, why regions such as Kericho specialise, and the risk of relying on one product.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L119",
+   "title": "Responsibilities of the producer to the consumer",
+   "term": 2,
+   "week": 7,
+   "about": "Four duties a producer owes consumers, from Kenyan law, KEBS and the Competition Authority of Kenya, tested on made-up cases.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L120",
+   "title": "Parts of a product label",
+   "term": 2,
+   "week": 7,
+   "about": "The parts of a product label and what each tells a buyer, from Kenyan labelling rules, a bread order and a stamped container.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
   }
  ]
 }
