@@ -1062,6 +1062,46 @@
    "minutes": 40,
    "questions": 29,
    "audio": true
+  },
+  {
+   "code": "L107",
+   "title": "Starting and reviewing the school business",
+   "term": 2,
+   "week": 5,
+   "about": "How a team holds a pilot sale, keeps records, works out revenue and profit or loss, compares the result with its goal, and decides what to change.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L108",
+   "title": "Embracing entrepreneurial skills and unit review",
+   "term": 2,
+   "week": 5,
+   "about": "A review of lessons 97 to 107, the fourteen ways in the notes to put entrepreneurial skills to work, and a personal goal.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L109",
+   "title": "What is production",
+   "term": 2,
+   "week": 6,
+   "about": "What production is, why services count as production, and the four kinds of utility that production adds, using Kenyan cases.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L110",
+   "title": "Importance of production in an economy",
+   "term": 2,
+   "week": 6,
+   "about": "Why production matters to an economy: needs and wants, jobs and income, foreign exchange, government revenue and GDP, using coffee and KNBS figures.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
   }
  ]
 }
