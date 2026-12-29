@@ -1282,6 +1282,86 @@
    "minutes": 40,
    "questions": 30,
    "audio": true
+  },
+  {
+   "code": "L129",
+   "title": "Designing a customer satisfaction survey",
+   "term": 2,
+   "week": 9,
+   "about": "How a business asks its customers what they think: what to ask, four kinds of question, fair wording, who to ask, and how to keep answers private.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L130",
+   "title": "Carrying out the survey",
+   "term": 2,
+   "week": 9,
+   "about": "How to carry out a survey well: plan it, approach people politely, record answers exactly, deal with refusals and gaps, avoid bias, and keep answers private.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L131",
+   "title": "Analysing and reporting survey findings",
+   "term": 2,
+   "week": 9,
+   "about": "How to count, compare and explain survey answers: counts, shares and an average, what a small survey cannot show, themes in written answers, and a short honest report.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L132",
+   "title": "Embracing customer satisfaction and unit review",
+   "term": 2,
+   "week": 9,
+   "about": "A review of the whole topic: who a consumer is, why satisfaction matters, terms of sale, remedies, rights, and how to design, carry out and report a survey.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L133",
+   "title": "What is public finance",
+   "term": 2,
+   "week": 10,
+   "about": "What public finance is, who handles public money in Kenya, and how it differs from a business’s money, using the 2026 Division of Revenue Act and the Constitution.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L134",
+   "title": "Importance of public finance in Kenya",
+   "term": 2,
+   "week": 10,
+   "about": "Four ways public finance matters in Kenya, with 2026 figures and the limits of the evidence: services, smaller gaps, steadier incomes, development.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L135",
+   "title": "What is taxation and why do governments tax",
+   "term": 2,
+   "week": 10,
+   "about": "What a tax is, who may impose which taxes under Article 209, what KRA does, and five reasons governments tax, each with a Kenyan example.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L136",
+   "title": "Direct and indirect taxes",
+   "term": 2,
+   "week": 10,
+   "about": "Who bears a tax and who sends it to KRA: PAYE and income tax as direct taxes, VAT and excise duty as indirect taxes, read on a made-up payslip and receipt.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
   }
  ]
 }
