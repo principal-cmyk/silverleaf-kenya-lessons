@@ -1202,6 +1202,86 @@
    "minutes": 40,
    "questions": 29,
    "audio": true
+  },
+  {
+   "code": "L121",
+   "title": "Designing a product label",
+   "term": 2,
+   "week": 8,
+   "about": "How to design a label that a buyer can read, that tells the truth and that a buyer remembers: brand name, trade mark, checks before printing and the cost of labels.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L122",
+   "title": "Role of production and unit review",
+   "term": 2,
+   "week": 8,
+   "about": "A review of the whole production unit: what production does for a country, what it uses and costs, how work is shared, and what a producer owes a buyer.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L123",
+   "title": "Who is a consumer and what is satisfaction",
+   "term": 2,
+   "week": 8,
+   "about": "Who counts as a consumer in Kenya, how that differs from a buyer, a customer and a producer, and what satisfaction means: expectations met or missed.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
+  },
+  {
+   "code": "L124",
+   "title": "Importance of consumer satisfaction",
+   "term": 2,
+   "week": 8,
+   "about": "Why satisfaction matters to the consumer, to the business and to the economy, with Kenyan evidence kept apart from reasoning.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L125",
+   "title": "Terms of sale and quality",
+   "term": 2,
+   "week": 8,
+   "about": "What a seller and a buyer agree when goods are sold, how cash, credit and hire purchase differ, and what quality means, from Kenyan law and news.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L126",
+   "title": "Warranties, returns and delivery",
+   "term": 2,
+   "week": 8,
+   "about": "What a warranty promises and leaves out, what a return policy says, and who pays, waits and carries the risk when goods are delivered, from Kenyan law and news.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L127",
+   "title": "Remedies for dissatisfied consumers",
+   "term": 2,
+   "week": 9,
+   "about": "What a consumer can do when goods or services disappoint: keep evidence, tell the seller, and take it further to a Kenyan body or court.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L128",
+   "title": "Consumer rights and responsibilities",
+   "term": 2,
+   "week": 9,
+   "about": "What the Constitution and a copy of the Consumer Protection Act say consumers may expect, and what careful consumers do: read, keep proof, complain.",
+   "minutes": 40,
+   "questions": 30,
+   "audio": true
   }
  ]
 }
