@@ -992,6 +992,36 @@
    "minutes": 40,
    "questions": 31,
    "audio": true
+  },
+  {
+   "code": "L100",
+   "title": "Social entrepreneurs, innovators and intrapreneurs",
+   "term": 2,
+   "week": 4,
+   "about": "Social entrepreneurs, innovators and intrapreneurs, and what each adds, with Ushahidi, M-Pesa and M-Zawadi as Kenyan cases.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L101",
+   "title": "Sources of business ideas",
+   "term": 2,
+   "week": 4,
+   "about": "Where business ideas come from, what a survey can and cannot show, and how to pick three promising ideas, using Kenyan cases.",
+   "minutes": 40,
+   "questions": 31,
+   "audio": true
+  },
+  {
+   "code": "L102",
+   "title": "Evaluating business ideas and opportunities",
+   "term": 2,
+   "week": 4,
+   "about": "How to test a business idea with this lesson’s five tests, a SWOT and a score, and how to justify the choice, using Kenyan cases.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
   }
  ]
 }
