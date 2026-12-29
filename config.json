@@ -1022,6 +1022,46 @@
    "minutes": 40,
    "questions": 29,
    "audio": true
+  },
+  {
+   "code": "L103",
+   "title": "What is business incubation",
+   "term": 2,
+   "week": 5,
+   "about": "What business incubation is, what an incubator gives a new business and what it asks in return, using Kenyan university centres and hubs.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L104",
+   "title": "Importance of incubation for business growth",
+   "term": 2,
+   "week": 5,
+   "about": "How incubation can help a business to grow in four ways, what limits the help, and how to pitch for a place, using Kenyan evidence.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L105",
+   "title": "Spotting a school business opportunity",
+   "term": 2,
+   "week": 5,
+   "about": "How a team finds a business opportunity inside its own school: spot needs, run a short survey, check four things, and choose one idea with reasons.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
+  },
+  {
+   "code": "L106",
+   "title": "Planning the school business",
+   "term": 2,
+   "week": 5,
+   "about": "How a team plans a school business on one page: idea, market, resources, costs and goals, with cost per item, price, profit, roles and the school’s rules.",
+   "minutes": 40,
+   "questions": 29,
+   "audio": true
   }
  ]
 }
