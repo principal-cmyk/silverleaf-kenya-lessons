@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product label inspector</title>
+<meta name="claude:search" content="Business Studies simulation. Students read food labels, find missing or doubtful information such as ingredients, weight, dates, producer and the KEBS mark, then design a clear and honest label for a school product by dragging the parts onto a jar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap">
+<style>
+:root{--ink:#3a2410;--soft:#74593c;--line:#ecdcc6;--main:#a4570c;--stage:#f6e6cf;--tint:#fdf6ec;--go:#ffc93c;--link:#0b5f9c;--ok:#1d6b2c;--no:#a32108}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:16px/1.5 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,3.4vw,38px);line-height:1.05;margin:0;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 20px}
+h3{font-size:19px;line-height:1.25;margin:0 0 6px}
+p{margin:0;max-width:68ch}
+#lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr)}
+#stage{position:sticky;top:0;height:100vh;max-height:860px;min-height:460px;background:var(--stage)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#side{padding:24px clamp(16px,2.4vw,34px);display:flex;flex-direction:column;gap:18px;min-height:min(100vh,860px)}
+section.m{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>b{flex-basis:100%}
+button,input[type=date]{font:inherit;font-weight:500;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-align:left}
+button:hover{border-color:var(--main)}
+button[aria-pressed=true]{background:var(--main);color:#fff;border-color:var(--main)}
+button.go{background:var(--go);border-color:var(--go);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+:is(button,summary,input,a):focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.say{min-height:6em}.say b{display:block;font-weight:800;font-size:22px;line-height:1.2;margin-bottom:4px}
+.top{display:flex;justify-content:space-between;gap:10px}label b{font-weight:700}
+output{font-variant-numeric:tabular-nums;color:var(--soft);text-align:right}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--main);cursor:pointer;display:block}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.nums span{display:block;font-size:14px;line-height:1.25;color:var(--soft)}
+.nums strong{display:block;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:6.5em 1fr 3.2em;gap:10px;align-items:center;padding:4px 0}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--tint)}.bar i i{height:100%;background:var(--k)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500}
+.note{font-size:14px;color:var(--soft)}
+svg.g{width:100%;height:auto;display:block;background:#fff}input[type=text]{font:inherit;font-size:16px;width:7.5em;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--soft);background:#fff;color:var(--ink)}.ask{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}.ask p{min-height:3em}.ask input{flex:1 1 8em}.ask label{font-weight:700}input.go{outline:3px solid var(--go);outline-offset:1px}ol{margin:8px 0 0;padding-left:1.3em}ol li{margin:4px 0}th,td{padding-right:6px}
+#opts,.opts{display:grid;gap:8px}.opts .ok{background:#e2f3e4;border-color:var(--ok)}.opts .no{background:#fbe6e1;border-color:var(--no)}.opts .mid{background:#fdf3d4;border-color:#b98900}.fb{min-height:4.5em}.ex{font-weight:700}#opts .ok{background:#e2f3e4;border-color:var(--ok)}#opts .no{background:#fbe6e1;border-color:var(--no)}
+#fb{min-height:5em}.q{font-size:22px;font-weight:700;line-height:1.3}
+.foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.band{padding:clamp(32px,5vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+#cmp{background:var(--main);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px)}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px)}
+ul{padding-left:20px;margin:10px 0 0}li+li{margin-top:6px}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:700;font-size:17px}details p{padding:0 0 16px}
+#notes{background:var(--tint)}#notes p+p{margin-top:12px}a{color:var(--link)}
+@media(max-width:700px){#tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}#tabs button{flex:none}#lab,.two,.three{grid-template-columns:minmax(0,1fr)}#stage{height:min(96vw,48vh);height:min(96vw,48svh);min-height:0;z-index:2}#side{padding-top:16px;min-height:0}}
+</style></head><body><main>
+<div id="lab">
+ <div id="stage"><canvas id="cv" role="img" aria-label="Product label inspector simulation. The text beside it describes what is happening."></canvas></div>
+ <div id="side">
+  <h1>Product label inspector</h1>
+  <div class="row" id="tabs"><button data-m="in">Inspect a label</button><button data-m="ds">Design your own</button><button data-m="ca">Is this honest?</button><button data-m="prac">Practice</button></div>
+  <section class="m" id="s-in">
+   <p class="say" id="in_S" aria-live="polite"></p>
+<div class="row" data-g="inP"><b>Packet</b><button data-v="0">Peanut butter</button><button data-v="1">Mango juice</button><button data-v="2">Maize flour</button></div>
+<p style="margin:0 0 6px"><b>What is missing or wrong? Mark every fault.</b></p>
+<div class="row" id="inB"></div>
+<div class="row"><button id="inC">Check my list</button><button id="inZ">Clear</button></div>
+  </section>
+  <section class="m" id="s-ds">
+   <p class="say" id="ds_S" aria-live="polite"></p>
+<label for="dsN"><b>Name of your product</b></label>
+<input id="dsN" type="text" maxlength="22" value="School honey" style="font:inherit;width:100%;padding:8px;border-radius:8px;border:1px solid var(--soft);color:var(--ink);background:#fff">
+<div class="row" data-g="dsC"><b>Colour of the label</b><button data-v="a">Yellow</button><button data-v="b">Green</button><button data-v="c">White</button><button data-v="d">Dark</button></div>
+<div class="row" id="dsB"></div>
+<div class="row"><button id="dsZ">Empty label</button></div>
+  </section>
+  <section class="m" id="s-ca">
+   <p class="say" id="ca_S" aria-live="polite"></p>
+<p class="q" id="ca_Q"></p><div class="opts" id="ca_O"></div><p class="fb" id="ca_R" aria-live="polite"></p><div class="row"><button id="ca_G">Next case</button><output id="ca_W"></output></div>
+  </section>
+
+  <section class="m" id="s-prac">
+   <div class="top"><b id="prN"></b><output id="prK"></output></div>
+   <p class="q" id="prQ" aria-live="polite"></p><div id="opts"></div><p id="fb" aria-live="polite"></p>
+   <div class="row"><button class="go" id="nxt">Next question</button></div>
+  </section>
+  <div class="row foot"><div class="row" data-g="sp"><b>Speed</b><button data-v="0.2">Slow</button><button data-v="0.4">Normal</button><button data-v="0.8">Fast</button></div><button id="pause" aria-pressed="false">Pause</button><button id="names" aria-pressed="true">Labels</button></div>
+ </div>
+</div>
+<div class="band" id="how"><div class="in"><h2>How to use this page</h2><div class="three">
+ <div><h3>Move things yourself</h3><p>Drag what has a yellow glow, with a finger or the mouse. With a keyboard, press Tab until the picture is selected, use the arrow keys to move and Space to let go. The buttons beside the picture do the same.</p></div>
+ <div><h3>Read before you go on</h3><p>The text beside the picture says what happened and why. The next thing to do is yellow. Slow makes every movement slower, and Pause stops it.</p></div>
+ <div><h3>Then check yourself</h3><p>Open Practice at the end. It tells you why an answer is right or wrong and shows it in the picture.</p></div>
+</div></div></div>
+<div class="band" id="cmp"><div class="in"><h2>Mistakes to catch in class</h2><div class="three">
+ <div><h3>“Best before” and “use by”</h3><p>After “best before” the taste may fade. After “use by” or an expiry date, do not eat it.</p></div>
+ <div><h3>The weight of the packet</h3><p>Net weight means only the food, without jar or box.</p></div>
+ <div><h3>“Natural” proves nothing</h3><p>Look at the list of ingredients. The first one is the largest part.</p></div>
+</div></div></div>
+<div class="band"><div class="in"><h2>Predict, then test it above</h2>
+<details><summary>The first ingredient of a “fruit drink” is water, the second is sugar. What is it mostly?</summary><p>Mostly water with sugar. Ingredients stand in order of weight.</p></details>
+<details><summary>A packet has no date. Would you buy it?</summary><p>Better not. Nobody can tell whether it is still safe.</p></details>
+<details><summary>Why does a producer print the address?</summary><p>So that buyers and inspectors can find the producer. Honest firms have nothing to hide.</p></details>
+<details><summary>Someone copies the KEBS mark without a test. What is that?</summary><p>Fraud. The mark must be earned and can be checked.</p></details>
+</div></div>
+<div class="band" id="notes"><div class="in"><h2>Notes for the teacher</h2>
+<p>This page follows Grade 10 Business Studies (Kenya), Term 2 weeks 7 and 8 (L119 to L122). The parts follow the scheme and the East African draft standard for the labelling of packed food (DEAS 38:2024): name, ingredients, allergens, net contents, producer and address, country of origin, lot number, dates, storage and use. The final standard may differ in details.</p>
+<p>The packets are invented, and the mark on them is only a drawing, not the real KEBS mark. Let learners bring real packets and use the list of eight parts. A price is often on the shelf instead of the packet.</p>
+<h3 style="margin-top:28px">Key words</h3><table><thead><tr><th>English</th><th>Kiswahili</th><th>Meaning</th></tr></thead><tbody><tr><td>Label</td><td>Lebo</td><td>Information on a packet</td></tr><tr><td>Ingredients</td><td>Viambato</td><td>What the product is made of</td></tr><tr><td>Net weight</td><td>Uzito halisi</td><td>Weight without the packet</td></tr><tr><td>Expiry date</td><td>Tarehe ya mwisho wa matumizi</td><td>Do not use after this day</td></tr><tr><td>Producer</td><td>Mzalishaji</td><td>Who made it</td></tr><tr><td>Standard</td><td>Kiwango</td><td>A rule for quality and safety</td></tr></tbody></table></div></div>
+</main>
+<script>
+{
+// ==== Shared tools: canvas, text, controls, practice. The simulation itself starts at "This system".
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),all=q=>document.querySelectorAll(q);
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,rnd=Math.random,ss=(a,b,v)=>{const t=cl((v-a)/(b-a));return t*t*(3-2*t)},TAU=6.28318;
+const S={m:'',run:!matchMedia('(prefers-reduced-motion:reduce)').matches,lab:true,sp:'0.4',qi:0,score:0,done:0};
+const FT='Figtree,"Segoe UI",system-ui,sans-serif',INK='#3a2410';
+let W=0,H=0,sc=1,ox=0,oy=0; // the scene is 400 by 400 units, centred
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);sc=Math.min(W/400,H/400);ox=(W-400*sc)/2;oy=(H-400*sc)/2}
+const ro=new ResizeObserver(size);ro.observe(cv);size();
+const box=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)},dot=(x,y,r,f)=>{if(f)c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()},oval=(x,y,a,b,f,q=0)=>{c.beginPath();c.ellipse(x,y,a,b,q,0,7);if(f){c.fillStyle=f;c.fill()}};
+const paint=(f,s,w=1.4)=>{if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=w;c.lineJoin='round';c.stroke()}};
+// Text stays at least 13 px on screen. al: -1 left, 0 centre, 1 right.
+function txt(s,x,y,al=0,o={}){const px=Math.max(13,(o.s||9)*sc)/sc;c.font=`${o.b?700:500} ${px}px ${FT}`;c.textBaseline='middle';c.textAlign='left';const w=c.measureText(s).width;let X=al<0?x:al>0?x-w:x-w/2;X=cl(X,4-ox/sc,396+ox/sc-w);
+  if(o.bg!==0){c.fillStyle=o.bg||'rgba(255,255,255,.9)';box(X-4,y-px*.72,w+8,px*1.44,3);c.fill()}c.fillStyle=o.c||INK;c.fillText(s,X,y+px*.04)}
+function lead(s,x,y,X,Y,al=0,o){if(!S.lab)return;c.strokeStyle=INK;c.lineWidth=.8;c.beginPath();c.moveTo(X,Y);c.lineTo(x,y);c.stroke();dot(X,Y,1.6,INK);txt(s,x,y,al,o)}
+function arrow(x,y,X,Y,w,f){const a=Math.atan2(Y-y,X-x),L=Math.hypot(X-x,Y-y),h=Math.min(L*.6,w*1.6);c.save();c.translate(x,y);c.rotate(a);c.fillStyle=f;c.beginPath();c.moveTo(0,-w/2);c.lineTo(L-h,-w/2);c.lineTo(L-h,-w*1.15);c.lineTo(L,0);c.lineTo(L-h,w*1.15);c.lineTo(L-h,w/2);c.lineTo(0,w/2);c.fill();c.restore()}
+// A smooth curve through points, with even steps, so things can travel along it.
+function curve(p){const o=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],d=p[i+1],e=p[i+2]||d;for(let k=0;k<16;k++){const t=k/16,f=j=>.5*(2*b[j]+(d[j]-a[j])*t+(2*a[j]-5*b[j]+4*d[j]-e[j])*t*t+(3*b[j]-a[j]-3*d[j]+e[j])*t*t*t);o.push([f(0),f(1)])}}o.push(p[p.length-1]);let L=[0];for(let i=1;i<o.length;i++)L.push(L[i-1]+Math.hypot(o[i][0]-o[i-1][0],o[i][1]-o[i-1][1]));o.L=L;o.len=L[L.length-1];return o}
+function at(o,u){const d=cl(u)*o.len;let a=0,b=o.length-1;while(b-a>1){const m=(a+b)>>1;o.L[m]<=d?a=m:b=m}const k=(d-o.L[a])/(o.L[b]-o.L[a]||1),A=o[a],B=o[b];return[mix(A[0],B[0],k),mix(A[1],B[1],k),Math.atan2(B[1]-A[1],B[0]-A[0])]}
+const trace=(o,a=0,b=1)=>{c.beginPath();if(a>0||b<1){for(let i=0;i<=60;i++){const p=at(o,mix(a,b,i/60));c.lineTo(p[0],p[1])}}else o.forEach(p=>c.lineTo(p[0],p[1]))};
+function tube(o,w,f,s,a=0,b=1){c.lineCap='round';c.lineJoin='round';if(s){trace(o,a,b);c.strokeStyle=s;c.lineWidth=w+2.4;c.stroke()}trace(o,a,b);c.strokeStyle=f;c.lineWidth=w;c.stroke()}
+// Head and trunk, seen from the front.
+function torso(f='#d8b08e',l='#b88a66'){c.beginPath();c.moveTo(183,72);c.bezierCurveTo(184,96,180,104,150,110);c.bezierCurveTo(112,116,98,130,94,170);c.lineTo(112,176);c.bezierCurveTo(122,230,124,262,112,318);c.bezierCurveTo(106,350,106,380,108,402);c.lineTo(292,402);c.bezierCurveTo(294,380,294,350,288,318);c.bezierCurveTo(276,262,278,230,288,176);c.lineTo(306,170);c.bezierCurveTo(302,130,288,116,250,110);c.bezierCurveTo(220,104,216,96,217,72);paint(f,l,1.6);oval(200,46,31,39,f);c.strokeStyle=l;c.lineWidth=1.6;c.beginPath();c.ellipse(200,46,31,39,0,2.45,TAU+.7);c.stroke()}
+const said={};function say(id,a,b){if(said[id]===a+b)return;said[id]=a+b;const h=document.createElement('b');h.textContent=a;$(id).replaceChildren(h,b)}
+const put=(id,h)=>{if(said[id]!==h){said[id]=h;$(id).innerHTML=h}},bars=a=>a.map(([n,v,k,t])=>`<div class="bar"><span>${n}</span><i style="--k:${k}"><i style="width:${cl(v,0,100)}%"></i></i><span>${t??Math.round(v)+'%'}</span></div>`).join('');
+// Controls: a range with id k sets S[k]; a group data-g=k sets S[k] to the button's data-v. ON[k] runs after a change.
+const ON={},OUT={},SC={};let Q=[];
+const scene=()=>S.m==='prac'?Q[S.qi][1]:S.m;
+function sync(){all('input[type=range]').forEach(e=>{e.value=S[e.id];const o=$(e.id+'-o');if(o)o.textContent=OUT[e.id]?OUT[e.id](S[e.id]):S[e.id]});all('[data-g] button').forEach(b=>b.setAttribute('aria-pressed',String(S[b.parentNode.dataset.g])===b.dataset.v));all('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));all('section.m').forEach(s=>s.hidden=s.id!=='s-'+S.m);$('pause').textContent=S.run?'Pause':'Play';$('pause').setAttribute('aria-pressed',!S.run);$('names').setAttribute('aria-pressed',S.lab)}
+const set=(k,v)=>{S[k]=v;ON[k]?.(v);sync()};
+all('input[type=range]').forEach(e=>e.oninput=()=>set(e.id,+e.value));
+all('[data-g]').forEach(g=>g.onclick=e=>{const v=e.target.dataset.v;if(v!=null)set(g.dataset.g,v)});
+$('tabs').onclick=e=>{const m=e.target.dataset.m;if(!m||m===S.m)return;S.m=m;m==='prac'?ask():SC[m].enter?.();sync()};
+$('pause').onclick=()=>set('run',!S.run);$('names').onclick=()=>set('lab',!S.lab);
+cv.onclick=e=>{const r=cv.getBoundingClientRect();SC[scene()].hit?.((e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc)};
+// Practice: [question, scene, before, after, options]. Option 0 is correct; options are shuffled.
+let ans=null;
+function score(){$('prK').textContent=S.done?`${S.score} right of ${S.done}`:''}
+function ask(){const q=Q[S.qi],o=[0,1,2,3];ans=null;for(let i=3;i;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}SC[q[1]].enter?.();q[2]?.();sync();$('prN').textContent=`Question ${S.qi+1} of ${Q.length}`;$('prQ').textContent=q[0];$('opts').innerHTML=o.map(i=>`<button data-o="${i}">${q[4][i][0]}</button>`).join('');$('fb').textContent='Choose an answer. The simulation then shows it.';score()}
+$('opts').onclick=e=>{const i=e.target.dataset.o;if(i==null||ans!=null)return;ans=+i;const q=Q[S.qi],o=q[4];S.done++;if(!ans)S.score++;all('#opts button').forEach(b=>{const k=+b.dataset.o;b.className=!k?'ok':k===ans?'no':'';if(!k||k===ans)b.textContent=(k?'✗ ':'✓ ')+o[k][0]});$('fb').textContent=ans?`Not quite. ${o[ans][1]} The correct answer is marked: ${o[0][1]}`:'Correct. '+o[0][1];q[3]?.();sync();score()};
+$('nxt').onclick=()=>{S.qi=(S.qi+1)%Q.length;if(!S.qi)S.score=S.done=0;ask()};
+let was=0,clock=0,lastT=0;
+// S.sp is the pace the student chose. It scales every step and the clock, so scenes need no speed code of their own.
+function frame(ms){const dt=Math.min(.05,Math.max(0,(ms-was)/1000))*S.sp,s=SC[scene()];was=ms;if(S.run){clock+=dt;s.step?.(dt)}c.clearRect(0,0,W,H);c.save();c.translate(ox,oy);c.scale(sc,sc);s.draw(clock);c.restore();if(ms-lastT>150&&S.m!=='prac'){lastT=ms;s.text?.()}requestAnimationFrame(frame)}
+function begin(m){const go=d=>{S.m=m;if(d&&d.S)Object.assign(S,d.S);for(const k in SC)SC[k].enter?.();if(S.m==='prac')ask();sync();requestAnimationFrame(frame)},h=null;h?.snapshot?.(()=>({S}));h?.ready?h.ready(go):go(h?.data)}
+
+// ==== This system
+// ---- Shared by all mathematics pages: numbers, drawing, instruments, steps, dragging, questions
+const r2=v=>Math.round(v*100)/100,near=(a,b,t)=>Math.abs(a-b)<=t,ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),any=a=>a[ri(0,a.length-1)];
+const nf=(v,d=2)=>{const s=(+v).toFixed(d);return(d?s.replace(/\.?0+$/,''):s).replace(/^-0$/,'0').replace('-','−')},tsh=v=>Math.round(v).toLocaleString('en-US');
+const sup=n=>String(n).replace(/[-−]/,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),lcm=(a,b)=>a*b/gcd(a,b),fr=(a,b)=>{const g=gcd(a,b)||1;if(b<0){a=-a;b=-b}return b/g===1?nf(a/g):nf(a/g)+'/'+b/g};
+const sgn=v=>v<0?'− '+nf(-v):'+ '+nf(v),par=v=>v<0?`(${nf(v)})`:nf(v),RAD=Math.PI/180;
+// a number as typed: 1,200 or 3/4 or −5 or 12 cm
+const num=id=>{let s=$(id).value.trim().replace(/[−–]/g,'-').replace(/\s/g,'').replace(/(\d),(?=\d{3}(\D|$))/g,'$1').replace(',','.').replace(/^[a-z]=/i,'');const m=/^(-?\d*\.?\d+)(?:\/(-?\d*\.?\d+))?(?:°|%|[a-z]+[²³]?)?$/i.exec(s);return m?m[2]?m[1]/m[2]:+m[1]:NaN};
+const BL='#1d4ed8',RE='#c2261a',GN='#15803d',OR='#d9660a',PU='#7e22ce',GY='#64748b';
+const T=(s,x,y,z=13,al=0,col,b)=>txt(String(s),x,y,al,{bg:0,s:z,c:col,b}),V=(s,x,y,z=13,al=0,col,b)=>{if(S.lab)txt(String(s),x,y,al,{s:z,c:col,b})};
+const L=(x,y,X,Y,f=INK,w=1.6,d)=>{c.save();if(d)c.setLineDash(d===1?[6,4]:d);c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();c.restore()};
+const G=(p,f,s,w=1.6,open)=>{c.beginPath();p.forEach(q=>c.lineTo(q[0],q[1]));if(!open)c.closePath();paint(f,s,w)};
+const fade=(a,f)=>{if(a<=0)return;c.save();c.globalAlpha*=cl(a);f();c.restore()};
+const bg=f=>{c.fillStyle=f;c.fillRect(-ox/sc,-oy/sc,W/sc,H/sc)};
+function paper(u=20,f='#fffdf5',g='#cfe0ee'){bg(f);const l=-ox/sc,t=-oy/sc,r=l+W/sc,b=t+H/sc;c.strokeStyle=g;c.lineWidth=.7;c.beginPath();for(let x=Math.ceil(l/u)*u;x<r;x+=u){c.moveTo(x,t);c.lineTo(x,b)}for(let y=Math.ceil(t/u)*u;y<b;y+=u){c.moveTo(l,y);c.lineTo(r,y)}c.stroke()}
+function wood(){bg('#b27a47');c.strokeStyle='rgba(70,34,8,.22)';c.lineWidth=1;const l=-ox/sc,w=W/sc;for(let y=-oy/sc+6,i=0;y<H/sc;y+=13+i%3*6,i++){c.beginPath();c.moveTo(l,y);c.bezierCurveTo(l+w*.3,y+5,l+w*.6,y-5,l+w,y+2);c.stroke()}}
+const sheet=(x=12,y=34,w=376,h=356)=>{c.fillStyle='rgba(40,18,4,.3)';box(x+3,y+4,w,h,3);c.fill();box(x,y,w,h,3);c.fillStyle='#fffef9';c.fill()};
+const sky=(y=300,g='#8fb564')=>{const s=c.createLinearGradient(0,-oy/sc,0,y);s.addColorStop(0,'#a9d6f2');s.addColorStop(1,'#eaf6fb');bg(s);c.fillStyle=g;c.fillRect(-ox/sc,y,W/sc,H/sc)};
+// Angle mark at (x,y) from a to b degrees, anticlockwise from the right
+const arcA=(x,y,r,a,b,s=OR,f,w=2)=>{if(f){c.beginPath();c.moveTo(x,y);c.arc(x,y,r,-a*RAD,-b*RAD,b>a);c.closePath();c.fillStyle=f;c.fill()}c.beginPath();c.arc(x,y,r,-a*RAD,-b*RAD,b>a);c.strokeStyle=s;c.lineWidth=w;c.stroke()};
+const pol=(x,y,r,a)=>[x+r*Math.cos(a*RAD),y-r*Math.sin(a*RAD)],bear=(x,y,X,Y)=>(Math.atan2(y-Y,X-x)/RAD+360)%360;
+const sq90=(x,y,a,s=11,f=INK)=>{const p=pol(x,y,s,a),q=pol(x,y,s,a+90);G([p,[p[0]+q[0]-x,p[1]+q[1]-y],q],null,f,1.4,1)};
+const at2=(p,q,t)=>[mix(p[0],q[0],t),mix(p[1],q[1],t)],dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+// Graph axes. x,y are ranges, sx,sy the grid step, lx,ly the step of the numbers. Returns px,py and the way back ix,iy.
+function axes(o){const{l=42,r=386,t=44,b=366,x,y,sx=1,sy=1,lx=sx,ly=sy,nx='x',ny='y',fx=nf,fy=nf}=o,px=v=>l+(r-l)*(v-x[0])/(x[1]-x[0]),py=v=>b-(b-t)*(v-y[0])/(y[1]-y[0]);
+ c.fillStyle='#fff';c.fillRect(l,t,r-l,b-t);c.strokeStyle='#bcd8c4';c.lineWidth=.8;c.beginPath();for(let v=x[0];v<=x[1]+1e-6;v+=sx){c.moveTo(px(v),t);c.lineTo(px(v),b)}for(let v=y[0];v<=y[1]+1e-6;v+=sy){c.moveTo(l,py(v));c.lineTo(r,py(v))}c.stroke();
+ const X=cl(px(0),l,r),Y=cl(py(0),t,b);L(l,Y,r,Y,INK,1.8);L(X,t,X,b,INK,1.8);for(let v=Math.ceil(x[0]/lx)*lx;v<=x[1]+1e-6;v+=lx)if(Math.abs(v)>1e-9||x[0]===0)T(fx(v),px(v),Y+10,11);for(let v=Math.ceil(y[0]/ly)*ly;v<=y[1]+1e-6;v+=ly)if(Math.abs(v)>1e-9)T(fy(v),X-4,py(v),11,1);T(nx,r,Y-10,13,1,INK,1);T(ny,X+7,t+5,13,-1,INK,1);
+ return{px,py,ix:v=>x[0]+(v-l)/(r-l)*(x[1]-x[0]),iy:v=>y[0]+(b-v)/(b-t)*(y[1]-y[0]),l,r,t,b,x,y}}
+const inA=(A,f)=>{c.save();c.beginPath();c.rect(A.l,A.t,A.r-A.l,A.b-A.t);c.clip();f();c.restore()};
+const plot=(f,A,s=BL,w=2.6,a=A.x[0],b=A.x[1])=>inA(A,()=>{c.beginPath();let on=0;for(let i=0;i<=160;i++){const v=mix(a,b,i/160),y=f(v);if(!isFinite(y)||Math.abs(y)>1e4){on=0;continue}on?c.lineTo(A.px(v),A.py(y)):c.moveTo(A.px(v),A.py(y));on=1}c.strokeStyle=s;c.lineWidth=w;c.lineJoin='round';c.stroke()});
+// Instruments
+function pencil(x,y,a=-50){c.save();c.translate(x,y);c.rotate(a*RAD);c.fillStyle='#2b2b2b';G([[0,0],[5,-2],[5,2]],'#2b2b2b');G([[4,-2],[15,-5],[15,5],[4,2]],'#eac58f');c.fillStyle='#e0a010';c.fillRect(15,-5,62,10);c.fillStyle='#f6c945';c.fillRect(15,-2,62,4);c.fillStyle='#b9c0c9';c.fillRect(77,-5,7,10);box(84,-5,10,10,3);c.fillStyle='#e58a8a';c.fill();c.restore()}
+function ruler(x,y,a,n,u){c.save();c.translate(x,y);c.rotate(-a*RAD);c.fillStyle='rgba(247,214,120,.86)';c.fillRect(-8,0,n*u+16,30);c.strokeStyle='#9a6b12';c.lineWidth=1;c.strokeRect(-8,0,n*u+16,30);c.beginPath();for(let i=0;i<=n*10;i++){const k=i*u/10;if(u<20&&i%5)continue;c.moveTo(k,0);c.lineTo(k,i%10?i%5?4:7:11)}c.strokeStyle='#3b2606';c.stroke();for(let i=0;i<=n;i++)if(u>=15||i%2===0){c.font=`600 11px ${FT}`;c.fillStyle='#3b2606';c.textAlign='center';c.textBaseline='middle';c.fillText(i,i*u,20)}c.restore();c.textAlign='left'}
+function protractor(x,y,r,a=0){c.save();c.translate(x,y);c.rotate(-a*RAD);c.beginPath();c.arc(0,0,r,Math.PI,0);c.lineTo(r,12);c.lineTo(-r,12);c.closePath();paint('rgba(170,215,240,.42)','#2b6c93',1.4);c.strokeStyle='#123';for(let i=0;i<=180;i++){const m=i%10===0?13:i%5===0?9:5,k=-i*RAD;c.lineWidth=i%10?.6:1.2;c.beginPath();c.moveTo(r*Math.cos(k),r*Math.sin(k));c.lineTo((r-m)*Math.cos(k),(r-m)*Math.sin(k));c.stroke()}
+ c.textAlign='center';c.textBaseline='middle';for(let i=0;i<=180;i+=10){const k=-i*RAD;for(const [q,v,f] of[[r-20,180-i,'#123'],[r-37,i,RE]]){if(r<120&&i%20&&f===RE)continue;c.save();c.translate(q*Math.cos(k),q*Math.sin(k));c.rotate(k+Math.PI/2);c.font=`600 ${r>120?11:9}px ${FT}`;c.fillStyle=f;c.fillText(v,0,0);c.restore()}}
+ c.strokeStyle='#2b6c93';c.lineWidth=1.2;c.beginPath();c.moveTo(-r,0);c.lineTo(r,0);c.moveTo(0,-10);c.lineTo(0,8);c.stroke();c.restore();dot(x,y,2.4,RE);c.textAlign='left'}
+function compass(x,y,X,Y){const d=Math.hypot(X-x,Y-y),h=Math.sqrt(Math.max(400,150*150-d*d/4)),mx=(x+X)/2+h*.12,my=(y+Y)/2-h;c.lineCap='round';L(mx,my,x,y,'#8a96a3',6);L(mx,my,x,y,'#d7dee5',2.4);L(mx,my,X,Y,'#8a96a3',6);L(mx,my,X,Y,'#d7dee5',2.4);const e=at2([X,Y],[mx,my],.42);L(X,Y,e[0],e[1],'#e0a010',7);dot(X,Y,2.2,'#222');dot(x,y,2,'#222');L(mx,my,mx+2,my-18,'#4c5866',8);dot(mx,my,7,'#4c5866')}
+function person(x,y,h,f='#1d4ed8',dir=1,w=0){const u=h/10,k=Math.sin(w)*u*1.1;L(x,y-u*4.4,x-k-u*.3,y,'#26303d',u*1.1);L(x,y-u*4.4,x+k+u*.3,y,'#26303d',u*1.1);box(x-u*1.05,y-u*7.6,u*2.1,u*3.8,u*.6);c.fillStyle=f;c.fill();L(x,y-u*7,x+dir*u*1.3,y-u*5-k*.3,'#6b4226',u*.7);dot(x,y-u*8.8,u*1.15,'#6b4226');c.fillStyle='#1c1410';c.beginPath();c.arc(x,y-u*9.05,u*1.15,Math.PI,0);c.fill();dot(x+dir*u*.9,y-u*8.7,u*.22,'#6b4226')}
+// A page of working: lines appear one by one. a = [text, step it belongs to, colour]
+const work=(a,x,y,q,h=22,z=14)=>a.forEach(([s,n,f],i)=>fade(n?q(n)*3-1.6:1,()=>T(s,x,y+i*h,z,-1,f)));
+// ---- Tabs. tab(k,d): d.s start state, steps(z) list of [title,text,seconds], say(z), draw(z,q,t), grabs(z), quiz(z), tip(z), step(z,dt), on(z,id).
+// q(n) runs from 0 to 1 while step n happens and stays 1 afterwards.
+const TB={};let hold=null,over=null,sel=0,kb=false;
+S.inp={};S.rm=!S.run;S.run=true;
+const go=(k,i)=>{const z=S[k];z.i=i;z.p=S.rm?1:0;S.run=true;sync()},reset=k=>{const z=S[k];z.i=0;z.p=1};
+function newQ(k){const z=S[k],r=TB[k].quiz(z);z.Q={q:r[0],a:r[1],h:r[2],w:r[3],t:r[4]??Math.max(.006,Math.abs(r[1])*.006),alt:r[5]||[],n:0,ok:0};$(k+'_X').value='';S.inp[k+'_X']='';$(k+'_R').textContent=''}
+function check(k){const z=S[k],Q=z.Q,v=num(k+'_X');if(isNaN(v)&&!Q.n){Q.n=1;Q.r='Type a number first. If you are stuck, press Check again to see the working.'}else if(near(v,Q.a,Q.t)){Q.ok=1;Q.r='✓ Correct. '+Q.w}else{Q.n++;const m=Q.alt.find(a=>near(v,a[0],Q.t));Q.r=m&&Q.n<3?'Not yet. '+m[1]:Q.n<2?'Not yet. '+Q.h:'Here is the working: '+Q.w}$(k+'_R').textContent=Q.r}
+function tab(k,d){TB[k]=d;S[k]=Object.assign({i:0,p:1},d.s);const B=x=>$(k+'_'+x);
+ if(B('N')){B('N').onclick=()=>{const z=S[k],n=d.steps(z).length;if(z.p<1)z.p=1;else if(z.i<n-1)go(k,z.i+1)};B('B').onclick=()=>{const z=S[k];if(z.i)go(k,z.i-1);if(!z.i)z.p=1};B('Z').onclick=()=>{d.again?.(S[k]);reset(k);sync()}}
+ if(B('X')){B('C').onclick=()=>check(k);B('Y').onclick=()=>newQ(k);B('X').oninput=()=>S.inp[k+'_X']=B('X').value;B('X').onkeydown=e=>{if(e.key==='Enter')check(k)}}
+ all(`#s-${k} input[type=range],#s-${k} [data-g]`).forEach(e=>{const id=e.id||e.dataset.g;ON[id]=()=>{const z=S[k];if(d.steps)reset(k);d.on?.(z,id)};if(e.id&&!OUT[id])OUT[id]=v=>nf(v)});
+ SC[k]={enter(){const z=S[k];sel=0;d.enter?.(z);if(B('X')){if(!z.Q)newQ(k);else{B('X').value=S.inp[k+'_X']||'';B('R').textContent=z.Q.r||''}put(k+'_Q',z.Q.q)}},
+  step(dt){const z=S[k],s=d.steps?.(z)[z.i];if(z.p<1)z.p=Math.min(1,z.p+dt/(s?.[2]||1.5));d.step?.(z,dt)},
+  draw(t){const z=S[k],q=n=>z.i>n?1:z.i===n?ss(0,1,z.p):0;c.lineCap='butt';d.draw(z,q,t);const g=d.grabs?.(z)||[],G0=hold&&g[hold.j]||null;
+   g.forEach((h,j)=>{if(h.own)return;const r=h.r||9,a=S.run&&!z.used?3+Math.sin(t*3)*3:0,on=hold?.j===j||kb&&sel===j;if(a||on){c.beginPath();c.arc(h.x,h.y,r+3+a,0,7);c.strokeStyle='#ffc93c';c.lineWidth=4;c.stroke()}dot(h.x,h.y,r,h.f||OR);c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke()});
+   const s=d.steps?.(z),m=!S.run?'Paused. Press Play':G0?G0.tip:d.tip?.(z)||(s&&z.i<s.length-1&&z.p>=1?'Press “Next step”':g.length&&!z.used?g[0].tip:'');if(m)txt(m,200,16,0,{bg:'#14233a',c:'#fff',b:1,s:12})},
+  text(){const z=S[k],s=d.steps?.(z),a=d.say?.(z)||s?.[z.i];if(a)say(k+'_S',a[0],a[1]);if(B('N')){const e=z.i>=s.length-1;B('N').disabled=e&&z.p>=1;B('N').textContent=e?'All steps shown':z.i?'Next step':'Show me, step by step';B('N').classList.toggle('go',!e);B('B').disabled=!z.i}
+   if(B('X')){put(k+'_Q',z.Q.q);const e=!B('N')||z.i>=s.length-1;B('C').classList.toggle('go',e&&!z.Q.ok&&!!B('X').value);B('Y').classList.toggle('go',e&&!!z.Q.ok)}}}}
+const xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/sc,(e.clientY-r.top-oy)/sc]},gr=()=>TB[scene()]?.grabs?.(S[scene()])||[];
+const pick=(x,y)=>{let b=-1,m=1e9;gr().forEach((h,j)=>{const w=h.w||0,d=Math.hypot(Math.max(0,Math.abs(x-h.x)-w),h.hh?Math.max(0,Math.abs(y-h.y)-h.hh):y-h.y);if(d<(h.r||9)+15&&d<m){m=d;b=j}});return b};
+const moved=(h,x,y)=>{S[scene()].used=1;h.mv?.(x,y);sync()};
+cv.onclick=null;cv.tabIndex=0;cv.style.touchAction='pan-y';
+cv.addEventListener('touchstart',e=>{if(pick(...xy(e.touches[0]))>=0)e.preventDefault()},{passive:false});
+cv.onpointerdown=e=>{const [x,y]=xy(e),j=pick(x,y);kb=false;if(e.button)return;if(j<0){TB[scene()]?.tap?.(S[scene()],x,y);sync();return}try{cv.setPointerCapture(e.pointerId)}catch{}const h=gr()[j];hold={j,dx:h.x-x,dy:h.y-y,X:x,Y:y,far:0};sel=j};
+cv.onpointermove=e=>{const [x,y]=xy(e);if(!hold){cv.style.cursor=pick(x,y)>=0?'grab':'';return}cv.style.cursor='grabbing';if(Math.hypot(x-hold.X,y-hold.Y)>4)hold.far=1;const h=gr()[hold.j];if(hold.far&&h)moved(h,x+hold.dx,y+hold.dy)};
+cv.onpointerup=e=>{const o=hold;hold=null;cv.style.cursor='';if(!o)return;const h=gr()[o.j];if(!h)return;if(o.far)h.end?.(...xy(e));else if(h.fn){S[scene()].used=1;h.fn();sync()}};cv.onpointercancel=()=>{hold=null};
+cv.onkeydown=e=>{const g=gr();if(!g.length)return;sel%=g.length;const h=g[sel],d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d&&h.mv){e.preventDefault();kb=true;const n=h.st||4;moved(h,h.x+d[0]*n,h.y+d[1]*n);if(!e.repeat)h.key?.()}else if(e.key==='Enter'){e.preventDefault();if(kb||g.length<2){if(h.fn&&!h.mv){h.fn();sync()}else sel=(sel+1)%g.length}kb=true}else if(e.key===' '&&(h.fn||h.end)){e.preventDefault();h.fn?h.fn():h.end(h.x,h.y);sync()}};cv.onblur=()=>{kb=false};
+const btn=(id,f)=>{$(id).onclick=()=>{f();sync()}};
+// Practice questions are worked on a blackboard
+let BD=[];SC.brd={draw(){bg('#e9dcc0');box(6,34,388,330,4);paint('#8a5a34','#5a3516',2);c.fillStyle='#1f3d33';c.fillRect(16,44,368,310);c.fillStyle='#c78a52';c.fillRect(6,364,388,9);c.fillStyle='#fff';c.fillRect(150,360,34,5);c.fillStyle='#f3e27a';c.fillRect(196,360,20,5);BD.forEach((s,i)=>txt(s,30,70+i*31,-1,{bg:0,s:i?15:16,b:!i,c:i?'#f4f2e6':'#f3e27a'}))}};
+const BQ=(q,b,a,o)=>[q,'brd',()=>{BD=b},()=>{BD=b.concat(a)},o]; // question, board before, board after, options (the first is right)
+// ---- Shared by all business and money pages: people, places, objects, money, a sorting game, short cases
+const tz=v=>(v<0?'−':'')+'TZS '+tsh(Math.abs(v)),shuf=a=>{const o=[...a];for(let i=o.length-1;i>0;i--){const j=ri(0,i);[o[i],o[j]]=[o[j],o[i]]}return o};
+const FG=(d,f,s,w)=>{const p=new Path2D(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.strokeStyle=s;c.lineWidth=w||3;c.lineJoin=c.lineCap='round';c.stroke(p)}};
+// Objects on a 100 by 100 grid, [path, fill, line, width]
+const K='#2a2a33',IC={
+ flour:[['M22 18h56l5 72q-33 8-66 0z','#f4ecd8','#a08850'],['M22 18q28 10 56 0l-4-9q-24 7-48 0z','#e4d5ae','#a08850'],['M30 42h40v30h-40z','#c23b22'],['M50 46c9 6 9 16 0 22c-9-6-9-16 0-22','#ffd54a']],
+ water:[['M32 6h36v84q0 6-6 6h-24q-6 0-6-6z','#dff1fb','#5a8fb0'],['M34 36h32v53q0 5-5 5h-22q-5 0-5-5z','#5db4e6'],['M38 2h24v10h-24z','#2a6fb0']],
+ tap:[['M8 28h42q22 0 22 24v6h-16v-6q0-8-8-8h-40z','#9aa6b2','#4c5866'],['M28 28v-12M16 14h24','','#4c5866',7],['M64 66c9 12 9 22 0 24c-9-2-9-12 0-24','#46a7e0']],
+ house:[['M12 46h76v46h-76z','#e7b98a','#8a5a34'],['M4 48l46-38 46 38z','#a8432f','#6d2618'],['M42 60h18v32h-18z','#6b4226'],['M20 58h14v14h-14zM68 58h14v14h-14z','#bfe3f7','#6b4226',2]],
+ shoes:[['M10 62q18 2 26-18l14 6q10 16 34 18q8 2 6 14h-80z','#22252e','#000',2],['M10 76h80v8h-80z','#6b7280'],['M42 54l10 5M48 48l9 6','','#fff',2.5]],
+ radio:[['M10 32h80v52h-80z','#b3360b','#5e1c05'],['M26 32l42-24','','#4c5866',4],['M20 44a14 14 0 1 0 28 0a14 14 0 1 0 -28 0','#2a2a33'],['M56 42h26v12h-26z','#ffe9b0','#5e1c05',2],['M60 68h4M72 68h4','','#ffe9b0',7]],
+ ball:[['M50 8a42 42 0 1 0 .1 0','#fff',K],['M50 34l16 12-6 18h-20l-6-18z',K],['M50 34v-24M66 46l22-8M60 64l14 20M40 64l-14 20M34 46l-22-8','',K,3]],
+ soap:[['M10 44q0-8 8-8h64q8 0 8 8v26q0 8-8 8h-64q-8 0-8-8z','#7fd0a5','#2f7d52'],['M24 48h52v16h-52z','#b8ebcf'],['M70 24a7 7 0 1 0 .1 0M84 12a5 5 0 1 0 .1 0','#e8f7ff','#5da3c9',2]],
+ shirt:[['M34 12l-26 14 8 24 12-5v45h44v-45l12 5 8-24-26-14q-16 14-32 0z','#fff','#64748b'],['M34 12q16 16 32 0l-8 16h-16z','#1d4ed8']],
+ sweets:[['M30 34h40v32h-40z','#e5447f'],['M30 34l-22-10v52l22-10zM70 34l22-10v52l-22-10z','#f8a7c5','#e5447f',2],['M38 34l14 32M52 34l14 32','','#fff',4]],
+ tv:[['M8 16h84v54h-84z',K],['M13 21h74v44h-74z','#5db4e6'],['M13 65l22-22 16 14 12-9 24 17z','#4c9a4c'],['M34 82h32M50 70v12','',K,6]],
+ medicine:[['M28 26h44v64h-44z','#fff','#64748b'],['M32 10h36v16h-36z','#c2261a'],['M45 44h10v11h11v10h-11v11h-10v-11h-11v-10h11z','#c2261a']],
+ bike:[['M22 48a18 18 0 1 0 .1 0M78 48a18 18 0 1 0 .1 0','#e7ebf0',K,6],['M22 66l16-24h26l14 24M38 42l10 22h16M70 24l8 42M62 24h12','','#b3360b',6],['M28 36h26l-4 8h-20z',K]],
+ sun:[['M50 28a22 22 0 1 0 .1 0','#ffc93c','#e0a010'],['M50 6v12M50 82v12M6 50h12M82 50h12M19 19l8 8M73 73l8 8M81 19l-8 8M27 73l-8 8','','#e0a010',6]],
+ air:[['M8 36h50q14 0 14-12t-12-12q-10 0-11 9M8 54h70q14 0 14 13t-13 13q-10 0-11-9M8 72h34q11 0 11 10t-10 9','','#5da3c9',6]],
+ river:[['M4 20q30-10 46 6t46 4v60h-92z','#8fb564'],['M34 22q24 14 6 34t4 36h34q-14-20 6-38t-14-32z','#46a7e0'],['M48 44q8 4 14 0M50 72q8 4 14 0','','#dff1fb',3]],
+ bread:[['M10 46q0-20 40-20t40 20q0 8-6 10v30h-68v-30q-6-2-6-10z','#d99a4e','#8a5a20'],['M30 36l6 14M48 33l6 14M66 36l6 14','','#8a5a20',3]],
+ pen:[['M18 82l6-20 46-46 14 14-46 46z','#1d4ed8','#143a9c'],['M18 82l6-20 14 14z','#f0d3a8',K,2]],
+ hoe:[['M24 92l46-72','','#8a5a34',8],['M56 10l32 14-10 26-28-22z','#8b97a3','#4c5866']],
+ sewing:[['M8 74h84v14h-84z','#8a5a34'],['M18 72v-46q0-8 8-8h50q8 0 8 8v14h-12v-8h-38v40z','#2a3140'],['M78 40v28','','#9aa6b2',4],['M84 26a8 8 0 1 0 .1 0','#c9d2dc',K]],
+ car:[['M6 60q0-12 14-14l12-16q3-4 9-4h22q6 0 10 5l11 15q12 1 12 14v14h-90z','#e0a010','#8a5a00'],['M36 46l8-12h8v12zM57 46v-12h7l9 12z','#dff1fb'],['M24 66a10 10 0 1 0 .1 0M74 66a10 10 0 1 0 .1 0',K,'#c9d2dc']],
+ tomato:[['M50 26q40-8 40 28t-40 38q-40 0-40-38t40-28','#d9331f','#8c1a0c'],['M50 28l-20-8 16-2 4-12 5 12 17 2z','#2f7d43']],
+ fish:[['M6 52q30-32 62-6l24-18q-6 24 0 46l-24-18q-32 28-62-4','#7fa3b8','#3d5f73'],['M22 46a3 3 0 1 0 .1 0',K],['M34 38q8 14 0 28M48 42q6 10 0 20','','#3d5f73',2.5]],
+ milk:[['M34 6h32v14l10 14v52q0 6-6 6h-40q-6 0-6-6v-52l10-14z','#fff','#64748b'],['M24 48h52v26h-52z','#1d4ed8'],['M36 6h28v8h-28z','#c2261a']],
+ bricks:[['M6 24h88v64h-88z','#b5532e'],['M6 46h88M6 67h88M36 24v22M70 24v22M20 46v21M54 46v21M84 46v21M36 67v21M70 67v21','','#f3d9cc',3]],
+ bucket:[['M16 30h68l-9 58h-50z','#2a6fb0','#174a7c'],['M16 30q34-46 68 0','','#64748b',4]],
+ net:[['M50 6l38 46v40h-76v-40z','#dcecf8','#5a8fb0'],['M12 60h76M12 76h76M30 40v52M50 14v78M70 40v52','','#8fb6d0',2],['M44 6h12','','#4c5866',6]],
+ book:[['M8 20q22-8 42 4q20-12 42-4v60q-22-8-42 4q-20-12-42-4z','#fff','#1d4ed8'],['M50 24v60M18 36q12-3 22 2M18 50q12-3 22 2M60 38q12-5 22-2M60 52q12-5 22-2','','#1d4ed8',3]],
+ vaccine:[['M30 58l30-30 14 14-30 30z','#dff1fb','#5a8fb0'],['M36 60l16-16 8 8-16 16z','#46a7e0'],['M37 65l-22 22M67 35l14-14M72 12l18 18','','#4c5866',4]],
+ cigarette:[['M8 58h62v12h-62z','#fff','#64748b'],['M62 58h26v12h-26z','#d98a3a'],['M8 58h6v12h-6z','#d9331f'],['M12 48q-8-12 4-20t0-18','','#9aa6b2',4]],
+ bottle:[['M40 6h20v22q14 8 14 24v36q0 6-6 6h-36q-6 0-6-6v-36q0-16 14-24z','#5b7d3a','#33491f'],['M28 56h44v22h-44z','#f4ecd8'],['M40 6h20v8h-20z','#e0a010']],
+ scissors:[['M30 70a11 11 0 1 0 .1 0M70 70a11 11 0 1 0 .1 0','','#b3360b',6],['M36 72l28-64M64 72l-28-64','','#8b97a3',6]],
+ bus:[['M6 20h84q6 0 6 8v46h-90z','#f2f4f7','#1d4ed8'],['M6 52h90v10h-90z','#1d4ed8'],['M12 28h16v16h-16zM32 28h16v16h-16zM52 28h16v16h-16zM74 28h18v16h-18z','#8ecbea'],['M26 66a9 9 0 1 0 .1 0M74 66a9 9 0 1 0 .1 0',K,'#c9d2dc']],
+ board:[['M6 12h88v56h-88z','#1f3d33','#8a5a34',5],['M18 30h30M18 44h46','','#f4f2e6',4],['M30 72l-8 20M70 72l8 20','','#8a5a34',5]],
+ phone:[['M28 6h44q6 0 6 6v76q0 6-6 6h-44q-6 0-6-6v-76q0-6 6-6z',K],['M28 16h44v60h-44z','#8ecbea'],['M50 82a4 4 0 1 0 .1 0','#fff'],['M36 32h28M36 46h18','','#fff',5]],
+ pot:[['M14 38h72v30q0 20-20 20h-32q-20 0-20-20z','#6b7280','#374151'],['M10 34h80M42 24h16','','#374151',6]],
+ bank:[['M6 38l44-28 44 28z','#d9c79a','#7a6428'],['M14 38h72v8h-72zM10 82h80v10h-80z','#e9dcb8','#7a6428',2],['M20 46h10v36h-10zM45 46h10v36h-10zM70 46h10v36h-10z','#f4ecd8','#7a6428',2]],
+ sunflower:[['M50 4l9 16 16-9-1 18 18 1-9 16 13 12-17 6 5 17-18-3-4 18-12-13-13 13-4-18-17 3 4-17-16-6 12-12-9-16 18-1v-18l15 9z','#ffc93c','#e0a010',2],['M50 32a18 18 0 1 0 .1 0','#6b4226']],
+ oil:[['M38 4h24v14q12 6 12 20v48q0 8-8 8h-32q-8 0-8-8v-48q0-14 12-20z','#ffd54a','#b98900'],['M28 48h44v28h-44z','#2f7d43'],['M38 4h24v9h-24z','#c2261a']],
+ rice:[['M20 22h60l6 68q-36 8-72 0z','#fbfaf3','#8b97a3'],['M20 22q30 10 60 0l-5-10q-25 7-50 0z','#dfe3e8','#8b97a3'],['M36 46l8 12M52 42l-2 14M64 48l-8 12M40 68l10 6M62 68l-9 9','','#caa64b',4]],
+ paddy:[['M50 94q-4-46-20-70M50 94q0-50 4-84M50 94q6-42 24-62','','#6f9a3e',4],['M28 20q8 0 8 14M22 32q9 0 10 12M54 8q8 6 2 16M52 24q9 4 4 16M76 30q-4 8-12 8M74 44q-5 7-13 6','','#e0b03a',6]],
+ crate:[['M8 34h84v52h-84z','#c89a62','#7a5326'],['M8 50h84M8 68h84','','#7a5326',3],['M22 18a11 11 0 1 0 .1 0M46 14a11 11 0 1 0 .1 0M70 18a11 11 0 1 0 .1 0','#d9331f','#8c1a0c',2]],
+ seed:[['M18 28h64l8 60q-40 8-80 0z','#c9a15c','#7a5326'],['M22 28q28-22 56 0q-28 10-56 0','#4a4038','#2a2a33',2],['M34 24l6-5M48 22l6-6M60 24l5-5','','#d9d2c4',3]],
+ plate:[['M50 24q42 0 42 28t-42 28t-42-28t42-28','#fff','#8b97a3'],['M50 36q26 0 26 16t-26 16t-26-16t26-16','#f4e3b0'],['M36 44q8-8 14 0t14 0q4 10-6 14t-20 0q-6-6-2-14','#d9331f']],
+ uniform:[['M34 6l-24 12 7 22 11-4v26h44v-26l11 4 7-22-24-12q-16 14-32 0z','#fff','#64748b'],['M28 62h44l5 32h-22l-5-18-5 18h-22z','#22406e']],
+ egg:[['M34 30q24 0 24 34t-24 30t-24-30t24-34','#f7e3c8','#b98d5a'],['M66 24q24 0 24 36t-24 32t-24-32t24-36','#fff5e6','#b98d5a']],
+ banana:[['M16 20q4 50 66 58l8-10q-48-10-62-52z','#ffd54a','#a07a10'],['M16 20l12-4-4-10-10 4z','#6b4226']],
+ mandazi:[['M8 72l26-44 30 40zM40 80l22-46 32 40z','#c9853a','#7a4612'],['M26 60l8-14M64 66l4-14','','#e9b878',4]],
+ juice:[['M24 22h52l-7 70h-38z','#fff','#64748b'],['M27 40h46l-5 49h-36z','#f28c28'],['M52 40l12-36','','#c2261a',5]],
+ card:[['M8 22h84v56h-84z','#fff8e6','#b98900'],['M20 60l16-20 12 13 8-8 20 23h-56z','#4c9a4c'],['M68 32a6 6 0 1 0 .1 0','#ffc93c']],
+ bracelet:[['M50 14a36 34 0 1 0 .1 0','','#c2261a',9],['M50 14a36 34 0 1 0 .1 0','','#ffd54a',3]],
+ tool:[['M20 90l44-46','','#4c5866',11],['M58 48q-10-20 8-34l4 18 14 4 12-10q4 24-18 28z','#8b97a3','#4c5866']],
+ fire:[['M50 4q34 34 28 62q-6 28-28 28t-28-28q-2-16 14-30q0 14 8 16q12-22 6-48','#f2701b','#b3360b'],['M50 50q16 16 12 30q-4 12-12 12t-12-12q-2-14 12-30','#ffd54a']],
+ ask:[['M12 12h76q8 0 8 8v40q0 8-8 8h-40l-20 20v-20h-16q-8 0-8-8v-40q0-8 8-8z','#dff1fb','#2a6fb0'],['M38 32q0-12 12-12t12 11q0 8-12 13v4M50 58v1','','#2a6fb0',7]],
+ note:[['M18 8h64v84h-64z','#fffef0','#8a7a4a'],['M30 28h40M30 44h40M30 60h26','','#5a8fb0',4],['M26 8v84','','#e58a8a',2]],
+ thief:[['M20 48q0-34 30-34t30 34v14q0 30-30 30t-30-30z','#2a2a33'],['M26 46h48v14h-48z','#e7b98a'],['M38 50a4 4 0 1 0 .1 0M62 50a4 4 0 1 0 .1 0',K]],
+ cloud:[['M26 58q-18-2-18-17t18-16q6-17 24-17t23 15q19 0 19 18t-18 17z','#8b97a3'],['M28 68l-6 18M46 68l-6 20M64 68l-6 18M80 66l-6 18','','#46a7e0',5]],
+ chart:[['M12 8v80h80','','#374151',5],['M24 58h12v26h-12zM44 40h12v44h-12zM64 22h12v62h-12z','#17663a']],
+ people:[['M30 22a11 11 0 1 0 .1 0M70 22a11 11 0 1 0 .1 0M50 32a12 12 0 1 0 .1 0','#7a4a2a'],['M14 84v-20q0-16 16-16t10 20v16zM86 84v-20q0-16-16-16t-10 20v16z','#1d4ed8'],['M32 92v-18q0-16 18-16t18 16v18z','#e0a010']]
+};
+function ic(n,x,y,s=50){c.save();c.translate(x-s/2,y-s/2);c.scale(s/100,s/100);for(const p of IC[n])FG(...p);c.restore()}
+// A person. y is the ground, h the height. o: sh shirt, sk skin, hd hair|scarf|cap|long|bald, mo mood -1..1, dir, w walk, up arm 0..1, dress, ap apron
+function folk(x,y,h,o={}){const{sh='#1d4ed8',sk='#7a4a2a',pa='#2c3a4d',hd='hair',hc='#1c1410',mo=.6,dir=1,w=0,up=0,dress,ap,talk=0}=o,u=h/100,k=Math.sin(w)*7;c.save();c.translate(x,y);c.scale(u*dir,u);
+ oval(0,0,17,3,'rgba(30,20,10,.18)');if(dress){FG(`M-7 -6L${-8+k*.4} -1M7 -6L${8-k*.4} -1`,'',sk,6);FG('M-11 -46L-17 -7Q0 -2 17 -7L11 -46z',dress)}else{FG(`M-5 -42L${-6-k} -3`,'',pa,10);FG(`M5 -42L${6+k} -3`,'',pa,10);FG(`M${-6-k} -2h6M${6+k} -2h6`,'','#1b1b20',5)}
+ FG(`M-13 -68Q-20 -54 -16 -40`,'',sh,7);dot(-16,-38,3.6,sk);FG('M-14 -70Q0 -78 14 -70L12 -40H-12z',sh);if(ap)FG('M-8 -64H8L11 -30H-11z',ap);
+ const a=mix(1.25,-.75,up),X=13+17*Math.cos(a),Y=-66+17*Math.sin(a),X2=X+13*Math.cos(a-.5),Y2=Y+13*Math.sin(a-.5);FG(`M13 -67L${X} ${Y}`,'',sh,7);FG(`M${X} ${Y}L${X2} ${Y2}`,'',sk,5);dot(X2,Y2,3.4,sk);
+ FG('M0 -78V-70','',sk,8);oval(0,-88,10.5,12.5,sk);
+ if(hd==='hair')FG('M-11 -88Q-12 -103 0 -103Q12 -103 11 -88Q9 -96 0 -96.5Q-9 -96 -11 -88z',hc);if(hd==='long')FG('M-11 -76Q-15 -104 0 -104Q15 -104 11 -76L9 -92Q0 -98 -8 -92z',hc);if(hd==='cap'){FG('M-11 -91Q-10 -104 0 -104Q10 -104 11 -91z',o.cc||'#c2261a');FG('M8 -92h9','',o.cc||'#c2261a',3)}if(hd==='scarf')FG('M-12 -72Q-18 -105 0 -105Q18 -105 12 -72Q8 -76 8.5 -88Q7 -97 0 -97Q-7 -97 -8.5 -88Q-8 -76 -12 -72z',o.cc||'#7e22ce');
+ dot(-2,-89,1.4,'#fff');dot(5.5,-89,1.4,'#fff');dot(-1.6,-89,.9,'#111');dot(5.9,-89,.9,'#111');if(talk){oval(2,-81.5,2.6,1+1.6*Math.abs(Math.sin(talk*9)),'#4a1510')}else FG(`M-2.5 ${-81.5-mo*.6}Q2 ${-81.5+mo*2.6} 6.5 ${-81.5-mo*.6}`,'','#3a150c',1.4);c.restore()}
+// Six small places, 100 by 80, for a chain from the producer to the user
+const PL={
+ farm(g){FG('M0 0h100v44h-100z','#bfe3f7');FG('M0 44q25-12 52-4t48-4v44h-100z','#8fb564');for(let i=0;i<4;i++)FG(`M${-6+i*30} 82L${22+i*17} 46`,'','#6d4a26',4);folk(76,72,48,{sh:'#c2261a',hd:'cap',cc:'#e0b03a'});ic(g||'tomato',26,60,34)},
+ lorry(g){FG('M0 0h100v52h-100z','#cfe8f5');FG('M0 52h100v28h-100z','#7a7f88');FG('M4 70h14M34 70h14M64 70h14','','#fff',2);FG('M8 26h54v32h-54z','#c89a62','#7a5326',2);ic(g||'crate',34,22,30);FG('M64 32h18l10 14v12h-28z','#1d4ed8');FG('M69 36h11l6 9h-17z','#dff1fb');dot(24,60,7,K);dot(76,60,7,K);dot(24,60,3,'#c9d2dc');dot(76,60,3,'#c9d2dc')},
+ mill(g){FG('M0 0h100v58h-100z','#e6eef5');FG('M0 58h100v22h-100z','#b9ad98');FG('M8 58v-30l20-10v10l20-10v10l20-10v40z','#a9b4c0','#64748b',2);FG('M54 6h9v20h-9z','#8b97a3');FG('M16 38h12v10h-12zM36 38h12v10h-12z','#ffe58a');ic(g||'oil',82,52,40)},
+ store(g){FG('M0 0h100v80h-100z','#d9c9ac');FG('M0 58h100v22h-100z','#a08a64');for(const [x,y] of[[18,56],[40,56],[62,56],[29,38],[51,38],[40,20]])ic(g||'crate',x,y,24);folk(86,76,54,{sh:'#7e22ce',hd:'bald'})},
+ shop(g){FG('M0 0h100v80h-100z','#f2dfb8');FG('M6 28h88v44h-88z','#8a5a34');FG('M12 32h76v24h-76z','#4a2f1a');for(const x of[22,40,58])ic(g||'tomato',x,46,17);FG('M2 14h96l-6 16h-84z','#17663a');for(let i=0;i<4;i++)FG(`M${14+i*22} 14h11l-1 16h-10z`,'#fff');folk(78,58,40,{sh:'#e0a010',hd:'scarf'});FG('M6 56h88v6h-88z','#c89a62')},
+ home(g){FG('M0 0h100v80h-100z','#f7e6d3');FG('M0 62h100v18h-100z','#c79a6b');FG('M12 10h22v20h-22z','#bfe3f7','#8a5a34',2);folk(22,70,48,{sh:'#c2261a',hd:'scarf',cc:'#1d4ed8'});folk(80,70,40,{sh:'#15803d',dir:-1});FG('M32 50h40v5h-40zM37 55v20M67 55v20','#8a5a34','#8a5a34',3);ic(g||'plate',52,41,28)}
+};
+function place(n,x,y,w,g){c.save();c.beginPath();c.roundRect(x,y,w,w*.8,6*w/100);c.save();c.clip();c.translate(x,y);c.scale(w/100,w/100);PL[n](g);c.restore();c.restore()}
+// Notes and coins. Plain drawings with the number, not copies of real money. (x,y) is the centre.
+const NC={10000:['#c0463c','#f6d5cf'],5000:['#7a4a9a','#e6d6f0'],2000:['#9a6a2c','#f1e0c2'],1000:['#2f6fb0','#d2e5f6'],500:['#6f7a86'],200:['#b98900'],100:['#a8743a'],50:['#98a2ad']};
+function cash(v,x,y,s=1){const k=NC[v];if(v>=1000){const w=64*s,h=32*s;box(x-w/2,y-h/2,w,h,3*s);paint(k[1],k[0],1.6*s);box(x-w/2+4*s,y-h/2+4*s,w-8*s,h-8*s,2*s);paint(null,k[0],.7*s);T(tsh(v),x,y,13*s,0,k[0],1)}else{const r=(v===500?15:v===200?14:v===100?13:12)*s;dot(x,y,r,k[0]);dot(x,y,r-2.4*s,'#f2ead8');T(v,x,y,12*s,0,'#3b2d12',1)}}
+const market=(y=250)=>{sky(y,'#c9a878');c.fillStyle='rgba(120,80,40,.18)';for(let i=0;i<26;i++)oval(((i*97)%430)-15,y+14+((i*53)%(400-y)),16,2)};
+// A stall with a cloth roof. Goods stand on the table.
+function stall(x,y,w,col='#c2261a',goods=[]){const h=w*.9;FG(`M${x-w/2+6} ${y}V${y-h}M${x+w/2-6} ${y}V${y-h}`,'','#7a5326',5);FG(`M${x-w/2-6} ${y-h+20}L${x-w/2+10} ${y-h-8}H${x+w/2-10}L${x+w/2+6} ${y-h+20}z`,col);for(let i=0;i<4;i++){const a=x-w/2+w*(i+.5)/4.6;FG(`M${a} ${y-h-8}h${w/10}l${w/60} 28h${-w/8}z`,'rgba(255,255,255,.75)')}c.fillStyle='#a8743a';c.fillRect(x-w/2,y-w*.36,w,w*.36);c.fillStyle='#c89a62';c.fillRect(x-w/2-4,y-w*.4,w+8,w*.07);goods.forEach((g,i)=>ic(g,x-w/2+w*(i+.5)/goods.length,y-w*.4-w*.09,w*.24))}
+function bubble(s,x,y,w,to,f='#fff',z=13){c.font=`500 ${Math.max(13,z*sc)/sc}px ${FT}`;const ws=String(s).split(' '),l=[''];for(const q of ws){const t=l[l.length-1]+(l[l.length-1]?' ':'')+q;if(c.measureText(t).width>w-16&&l[l.length-1])l.push(q);else l[l.length-1]=t}const lh=Math.max(17,z*1.32),h=l.length*lh+12;if(to){c.beginPath();c.moveTo(cl(to[0],x+14,x+w-30),to[1]>y?y+h-2:y+2);c.lineTo(to[0],to[1]);c.lineTo(cl(to[0],x+14,x+w-30)+16,to[1]>y?y+h-2:y+2);paint(f,INK,1.4)}box(x,y,w,h,9);paint(f,INK,1.4);if(to){c.fillStyle=f;c.fillRect(cl(to[0],x+14,x+w-30)+1.5,to[1]>y?y+h-3:y-1,13,4)}l.forEach((t,i)=>T(t,x+8,y+6+lh*(i+.5),z,-1));return h}
+const wrap=(s,x,y,w,z=13,al=0,col,b)=>{c.font=`${b?700:500} ${Math.max(13,z*sc)/sc}px ${FT}`;const l=[''];for(const q of String(s).split(' ')){const t=l[l.length-1]+(l[l.length-1]?' ':'')+q;if(c.measureText(t).width>w&&l[l.length-1])l.push(q);else l[l.length-1]=t}l.forEach((t,i)=>T(t,x,y+(i-(l.length-1)/2)*z*1.25,z,al,col,b));return l.length};
+const glow=(x,y,w,h,r=8)=>{const a=S.run?3+Math.sin(clock*4)*2:3;box(x-a,y-a,w+2*a,h+2*a,r+a);c.strokeStyle='#ffc93c';c.lineWidth=4;c.stroke()};
+// ---- Sorting game. sorter(k,{bins(z):[[id,name,colour,note]],cards(z):[[object,name,bin,why,hint]],bg,n,title,end})
+// The hint is shown after a wrong choice. n is how many cards to deal.
+function sorter(k,d){const bins=()=>d.bins(S[k]),
+ deal=z=>{z.q=shuf(d.cards(z)).slice(0,d.n||99);z.j=0;z.in=[];z.first=0;z.miss=0;z.msg=0;z.x=200;z.y=118;z.fly=1;z.bad=0},
+ drop=(z,i)=>{const a=z.q[z.j],b=bins();if(!a||z.fly<1)return;z.used=1;if(b[i][0]===a[2]){if(!z.miss)z.first++;z.in.push({a,i,x:z.x,y:z.y});z.fly=0;z.msg=['✓ '+a[1]+': '+b[i][1].toLowerCase(),a[3]];z.j++;z.miss=0;z.bad=0}else{z.miss++;z.bad=1;z.msg=['Not there yet',(a[4]||d.hint||'Think again about the meaning of each basket.')+' Try another basket.'];z.x=200;z.y=118}};
+ const G=(n,i)=>{const w=388/n;return{x:6+i*w+3,w:w-6,y:232,h:148}},slot=(n,i,m)=>{const g=G(n,i),per=Math.max(2,Math.floor((g.w-8)/30));return[g.x+g.w/2+((m%per)-(per-1)/2)*30,g.y+62+Math.floor(m/per)*29]};
+ tab(k,{s:{},on(z){deal(z)},enter(z){if(!z.q)deal(z)},step(z,dt){if(z.fly<1){z.fly=Math.min(1,z.fly+dt*1.4);if(z.fly===1){z.x=200;z.y=118}}},
+ say(z){const b=bins(),e=$(k+'_K'),h=b.map((v,i)=>`<button data-i="${i}">${v[1]}</button>`).join('');put(k+'_K',h);e.querySelectorAll('button').forEach(x=>x.disabled=z.j>=z.q.length);put(k+'_P',z.j<z.q.length?`Card ${z.j+1} of ${z.q.length}`:'All cards sorted');put(k+'_W',z.j||z.miss?`${z.first} right first time`:'');$(k+'_Z').classList.toggle('go',z.j>=z.q.length);return z.msg||(d.start||['Where does it belong?','Drag the card into the right basket, or press a button below.'])},
+ tip:z=>z.j>=z.q.length?'Tap a picture to read the reason again':'Drag the card into a basket',
+ draw(z,q,t){(d.bg||wood)(z);const b=bins(),n=b.length,cnt=b.map(()=>0);b.forEach((v,i)=>{const g=G(n,i),hot=hold&&z.x>g.x&&z.x<g.x+g.w&&z.y>g.y-34;FG(`M${g.x} ${g.y}h${g.w}l${-g.w*.05} ${g.h}h${-g.w*.9}z`,'#e8c890','#7a5326',2);for(let r=1;r<6;r++)FG(`M${g.x+g.w*.05*r/6} ${g.y+r*24}H${g.x+g.w-g.w*.05*r/6}`,'','rgba(122,83,38,.28)',2);box(g.x-2,g.y-6,g.w+4,40,5);paint(v[2],hot?'#ffc93c':'#fff',hot?4:1.5);const two=g.w<125&&v[1].includes(' ')&&v[1].length>10;two?wrap(v[1],g.x+g.w/2,g.y+14,g.w-8,13,0,'#fff',1):T(v[1],g.x+g.w/2,g.y+14,n>3?13:15,0,'#fff',1)});
+  z.pos=[];z.in.forEach((o,m)=>{const p=slot(n,o.i,cnt[o.i]++),l=m===z.in.length-1,f=l?ss(0,1,z.fly):1,s=mix(86,27,f);ic(o.a[0],mix(o.x,p[0],f),mix(o.y-8,p[1],f),s);z.pos.push([...p,o])});
+  if(z.j<z.q.length&&z.fly===1){const a=z.q[z.j];if(!hold&&!z.used)d.wide?glow(z.x-145,z.y-54,290,120):glow(z.x-66,z.y-76,132,156);c.fillStyle='rgba(30,14,2,.3)';const w=d.wide?290:132,h=d.wide?120:156,o=d.wide?-54:-76;box(z.x-w/2+3,z.y+o+4,w,h,8);c.fill();box(z.x-w/2,z.y+o,w,h,8);paint('#fffef9',z.bad?RE:'#d8c9a8',z.bad?3:1.5);if(d.wide){ic(a[0],z.x-112,z.y+6,44);wrap(a[1],z.x+26,z.y+6,214,16,0,INK,1)}else{ic(a[0],z.x,z.y-26,82);wrap(a[1],z.x,z.y+46,120,14,0,INK,1)}}
+  else if(z.j>=z.q.length){box(90,70,220,100,10);paint('#fffef9','#d8c9a8');T('All sorted',200,104,20,0,INK,1);T(`${z.first} of ${z.q.length} right first time`,200,136,15,0)}},
+ grabs(z){return z.j<z.q.length&&z.fly===1?[{x:z.x,y:z.y,r:60,own:1,st:30,tip:'Let go over a basket',mv(x,y){z.x=cl(x,30,370);z.y=cl(y,60,350)},end(){const b=bins(),n=b.length,i=b.findIndex((v,i)=>{const g=G(n,i);return z.x>=g.x-3&&z.x<=g.x+g.w+3});if(z.y>190&&i>=0)drop(z,i);else{z.x=200;z.y=118}}}]:[]},
+ tap(z,x,y){const p=(z.pos||[]).find(p=>dist(p,[x,y])<17);if(p){z.msg=[p[2].a[1]+': '+bins()[p[2].i][1].toLowerCase(),p[2].a[3]]}}});
+ $(k+'_K').onclick=e=>{const i=e.target.dataset.i;if(i!=null){drop(S[k],+i);sync()}};$(k+'_Z').onclick=()=>{deal(S[k]);S[k].used=1;sync()};return{deal,drop}}
+// ---- Short cases. cases(k,{list:[{q,o:[[text,why,grade]],...}],draw(z,a,p,t),pick}). Grade 1 good, .5 partly, 0 poor. p is the chosen option or -1.
+function cases(k,d){const L=()=>d.list,ini=z=>{z.n=0;z.done={};z.or={}},A=z=>L()[z.n];
+ tab(k,{s:{pt:0},enter(z){if(!z.or)ini(z)},step(z,dt){z.pt=Math.min(1,z.pt+dt*.8)},
+ say(z){const a=A(z);z.or[z.n]??=shuf(a.o.map((v,i)=>i));const p=z.done[z.n];put(k+'_Q',a.q);put(k+'_O',z.or[z.n].map(i=>{const g=a.o[i][2],m=p==null?'':i===p?(g===1?'ok':g?'mid':'no'):g===1?'ok':'';return`<button data-i="${i}" class="${m}"${p!=null?' disabled style="opacity:1"':''}>${p!=null&&m?(g===1?'✓ ':g?'~ ':'✗ '):''}${a.o[i][0]}</button>`}).join(''));put(k+'_R',p==null?'':(a.o[p][2]===1?'':a.o[p][2]?'Partly. ':'')+a.o[p][1]+(a.o[p][2]===1?'':` ${a.best||''}`));const dn=Object.keys(z.done).length,ok=Object.entries(z.done).filter(([i,v])=>L()[i].o[v][2]===1).length;put(k+'_W',`Case ${z.n+1} of ${L().length}${dn?`, ${ok} right`:''}`);$(k+'_G').classList.toggle('go',p!=null);$(k+'_G').textContent=dn===L().length?'Start again':'Next case';return d.say?d.say(z,a,p??-1):[a.t||d.title,a.s||'']},
+ tip:z=>z.done&&z.done[z.n]==null?d.tip||'Choose an answer beside the picture':'',
+ draw(z,q,t){if(!z.or)ini(z);d.draw(z,A(z),z.done[z.n]??-1,t,ss(0,1,z.pt))}});
+ $(k+'_O').onclick=e=>{const i=e.target.closest('button')?.dataset.i,z=S[k];if(i==null||z.done[z.n]!=null)return;z.done[z.n]=+i;z.pt=S.rm?1:0;d.pick?.(z,A(z),+i);sync()};
+ $(k+'_G').onclick=()=>{const z=S[k];if(Object.keys(z.done).length===L().length)ini(z);else{do z.n=(z.n+1)%L().length;while(z.done[z.n]!=null&&Object.keys(z.done).length<L().length)}z.pt=0;sync()}}
+// Practice questions with a picture: PQ(question, draw before, draw after, options)
+let PD=null;SC.pic={draw(t){(PD||wood)(t)}};const PQ=(q,f,g,o)=>[q,'pic',()=>{PD=f},()=>{PD=g||f},o];
+const lc=s=>/^[A-Z]-/.test(s)?s:s[0].toLowerCase()+s.slice(1);
+function blackboard(x,y,w,a=[]){const h=w*.56;FG(`M${x-w*.32} ${y+h/2}l${-w*.07} ${w*.2}M${x+w*.32} ${y+h/2}l${w*.07} ${w*.2}`,'','#8a5a34',6);box(x-w/2,y-h/2,w,h,4);paint('#1f3d33','#8a5a34',6);a.forEach((t,i)=>T(t,x,y+(i-(a.length-1)/2)*22,i?14:16,0,i?'#f4f2e6':'#f3e27a',1))}
+const caption=(s,y=352)=>{box(20,y-24,360,48,8);c.fillStyle='rgba(255,255,255,.94)';c.fill();wrap(s,200,y,340,14,0,INK,1)};
+// ---- Put steps in order. order(k,{start,hint,steps:[[object,label,why,hint?]],end:[title,text],bg}). Cards on the left, numbered places on the right.
+function order(k,d){const N=()=>d.steps.length,H=()=>340/N(),deal=z=>{z.q=shuf(d.steps.map((s,i)=>i));z.j=0;z.miss=0;z.first=0;z.msg=0;z.d=null;z.fly=1;z.bad=-1},P=(z,i)=>[100,42+H()*(z.q.indexOf(i)+.5)],
+ put1=(z,i)=>{if(z.j>=N()||i<z.j)return;z.used=1;if(i===z.j){if(!z.miss)z.first++;z.from=z.d?[z.d.x,z.d.y]:P(z,i);z.j++;z.miss=0;z.bad=-1;z.fly=S.rm?1:0;z.msg=[`${z.j}. ${d.steps[i][1]}`,d.steps[i][2]]}else{z.miss++;z.bad=i;z.msg=['Something comes before this',(d.steps[i][3]||d.hint||'Which step must be ready first?')]}z.d=null},
+ card=(s,x,y,o={})=>{const h=H()-8,w=184;box(x-w/2,y-h/2,w,h,6);paint(o.f||'#fffef9',o.s||'#d8c9a8',o.w||1.4);ic(s[0],x-w/2+22,y,Math.min(32,h-6));wrap(s[1],x+20,y,w-50,14,0,INK,1)};
+ tab(k,{s:{},enter(z){if(!z.q)deal(z)},step(z,dt){if(z.fly<1)z.fly=Math.min(1,z.fly+dt*1.4)},
+ say(z){const e=z.j>=N();put(k+'_T',e?'':z.q.filter(i=>i>=z.j).map(i=>`<button data-i="${i}">${d.steps[i][1]}</button>`).join(''));put(k+'_W',e?`${z.first} of ${N()} right first time`:`Step ${z.j+1} of ${N()}`);$(k+'_Z').classList.toggle('go',e);return e&&z.fly===1?d.end:z.msg||d.start},
+ tip:z=>z.j>=(z.q||[]).length?'Tap a step to read about it again':'Drag the next step to the right side',
+ draw(z){if(!z.q)deal(z);(d.bg||wood)(z);const h=H();for(let i=0;i<N();i++){const y=42+h*(i+.5);box(208,y-h/2+4,184,h-8,6);c.setLineDash([5,4]);paint('rgba(255,255,255,.25)',i===z.j?'#ffc93c':'rgba(255,255,255,.7)',i===z.j?3:1.5);c.setLineDash([]);if(i>=z.j)T(i+1,300,y,20,0,'#fff',1);if(i&&i<z.j)L(300,y-h/2-5,300,y-h/2+5,'#ffc93c',4)}
+  z.q.forEach(i=>{if(i>=z.j&&!(z.d&&z.d.i===i)){const p=P(z,i);card(d.steps[i],p[0],p[1],z.bad===i?{s:RE,w:3}:{})}});for(let i=0;i<z.j;i++){const y=42+h*(i+.5),l=i===z.j-1,f=l?ss(0,1,z.fly):1,F=z.from||[100,y];card(d.steps[i],l?mix(F[0],300,f):300,l?mix(F[1],y,f):y,{f:'#e3f5e4',s:GN})}if(z.d)card(d.steps[z.d.i],z.d.x,z.d.y,{s:'#ffc93c',w:3})},
+ grabs(z){return(z.q||[]).filter(i=>i>=z.j).map(i=>{const p=z.d&&z.d.i===i?[z.d.x,z.d.y]:P(z,i);return{x:p[0],y:p[1],r:20,w:88,hh:H()/2-5,own:1,st:100,tip:'Let go on the right side',mv(x,y){z.d={i,x,y}},fn(){put1(z,i)},end(){const D=z.d;if(D&&D.x>200)put1(z,i);z.d=null}}})},
+ tap(z,x,y){const i=Math.floor((y-42)/H());if(x>205&&i>=0&&i<z.j)z.msg=[`${i+1}. ${d.steps[i][1]}`,d.steps[i][2]]}});
+ $(k+'_T').onclick=e=>{const i=e.target.dataset.i;if(i!=null){put1(S[k],+i);sync()}};$(k+'_Z').onclick=()=>{deal(S[k]);S[k].used=1;sync()}}
+// ---- Kenyan pages: shillings, notes and coins, a phone, ruled paper, more objects
+const ks=v=>(v<0?'−':'')+'KSh '+tsh(Math.abs(v)),sg=v=>(v>0?'+':v<0?'−':'')+tsh(Math.abs(v));
+const KN={1000:['#8a5a34','#eadac6'],500:['#2f7d43','#d5ecd9'],200:['#2f6fb0','#d2e5f6'],100:['#7a4a9a','#e6d6f0'],50:['#b3423a','#f5d8d3'],40:['#98a2ad'],20:['#b98900'],10:['#a8743a'],5:['#8b97a3'],1:['#98a2ad']};
+function kc(v,x,y,s=1){const k=KN[v];if(k[1]){const w=60*s,h=30*s;box(x-w/2,y-h/2,w,h,3*s);paint(k[1],k[0],1.6*s);box(x-w/2+4*s,y-h/2+4*s,w-8*s,h-8*s,2*s);paint(null,k[0],.7*s);T(v===1000?'1,000':v,x,y,13*s,0,k[0],1)}else{const r=(v>=20?14:12)*s;dot(x,y,r,k[0]);dot(x,y,r-2.4*s,'#f2ead8');T(v,x,y,12*s,0,'#3b2d12',1)}}
+function phone(x,y,w,h,f,s='#eef6fb'){box(x,y,w,h,w*.09);paint('#22252e','#000',2);box(x+w*.05,y+h*.05,w*.9,h*.86,5);paint(s,'');dot(x+w/2,y+h*.955,h*.018,'#fff');f?.(x+w*.05,y+h*.05,w*.9,h*.86)}
+// Ruled table on paper. cols [[title,width share,align]], rows arrays of text. Returns y of row i.
+function ledger(x,y,w,cols,rows,o={}){const h=o.h||24,z=o.z||13;let X=x;cols.forEach(([t,k,a=-1])=>{const W=w*k,p=a<0?X+4:a>0?X+W-4:X+W/2;T(t,p,y+h/2,z,a,o.c||'#1d4ed8',1);rows.forEach((r,i)=>{const v=r[cols.findIndex(q=>q[0]===t)];if(v!=null&&v!=='')T(v,p,y+h*(i+1.5),z,a,r.f||INK,r.b)});X+=W;if(X<x+w-2)L(X,y,X,y+h*(rows.length+1),'#c9d6e4',1)});for(let i=0;i<=rows.length+(o.x||0);i++)L(x,y+h*(i+1),x+w,y+h*(i+1),i?'#dde5ee':'#1d4ed8',i?1:1.6);return i=>y+h*(i+1.5)}
+// One bar with a name and a value. Returns nothing. f 0..1
+function meter(x,y,w,name,f,col,val){T(name,x,y,13,-1,INK,1);if(val!=null)T(val,x+w,y,13,1,INK,1);box(x,y+10,w,13,5);paint('#fff','#9aa8b5',1.2);if(f>0){box(x+1,y+11,Math.max(4,(w-2)*cl(f)),11,4);paint(col,'')}}
+const stamp=(s,x,y,col,z=22)=>{c.save();c.translate(x,y);c.rotate(-.16);c.font=`700 ${z}px ${FT}`;const w=c.measureText(s).width+20;box(-w/2,-z*.85,w,z*1.7,5);c.fillStyle='rgba(255,255,255,.8)';c.fill();c.strokeStyle=col;c.lineWidth=3;c.stroke();c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(s,0,1);c.restore();c.textAlign='left'};
+const ptab=(h,r)=>'<table><thead><tr>'+h.map(t=>`<th>${t}</th>`).join('')+'</tr></thead><tbody>'+r.map(q=>'<tr>'+q.map(t=>`<td>${t}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+Object.assign(IC,{
+pcard:[['M6 24h88v54h-88z','#1d4ed8','#12307f'],['M6 36h88v11h-88z','#22252e'],['M16 58h18v11h-18z','#ffd54a','#a87400',2],['M52 64h32','','#fff',5]],
+star:[['M50 8l12 28 31 3-23 20 7 31-27-16-27 16 7-31-23-20 31-3z','#ffc83d','#b98300']],
+ scale:[['M50 14v66M18 28h64M34 86h32','','#6b4a1d',7],['M6 54h28l-14-26zM66 54h28l-14-26z','','#6b4a1d',3],['M4 54h32q-4 14-16 14q-12 0-16-14zM64 54h32q-4 14-16 14q-12 0-16-14z','#ffc83d','#8a6300']],
+ bin:[['M24 30h52l-6 62h-40z','#7d8b99','#424d58'],['M16 20h68v10h-68z','#9fb0bf','#424d58'],['M40 20v-9h20v9M38 40l3 42M50 40v42M62 40l-3 42','','#424d58',4]],
+ chicken:[['M20 52q4-30 24-24q8 20 38 6q12 44-28 48q-30 0-34-30z','#fbf3df','#8a6a3a'],['M22 34q-3-14 8-12q2-10 10-4q6 2 4 12z','#d32f2f'],['M18 42l-12 5 13 5z','#e8a200'],['M44 80v14M58 80v14','','#c77a12',5],['M30 39h1','','#222',6]],
+ camera:[['M10 30h20l7-11h26l7 11h20v52h-80z','#4a5563','#222b35'],['M50 38c23 0 23 34 0 34c-23 0-23-34 0-34','#9fd0ee','#1b232c']],
+ plane:[['M4 56l34-6 22-34 9 2-10 31 24-3 8-13 6 2-3 22-37 6-14 24-8-1 5-22-32 3z','#e9eef4','#4c5866']],
+ carton:[['M12 34l38-14 38 14v44l-38 14-38-14z','#d9a566','#7a4a22'],['M12 34l38 14 38-14M50 48v44','','#7a4a22',4]],
+  goat:[['M24 42h42l10-16 12 4 4 10-12 6-4 22q-26 10-52 0z','#f1ece2','#7a6a55'],['M32 66v24M42 68v22M60 68v22M70 64v26','','#7a6a55',6],['M76 26q-4-14-14-14','','#7a5326',4],['M84 34a2 2 0 1 0 .1 0',K]],
+ maize:[['M50 6q22 16 18 56l-18 20-18-20q-4-40 18-56','#ffd54a','#b98900'],['M40 24v44M50 14v60M60 24v44M34 34h32M32 48h36M33 60h34','','#d9a400',2],['M22 40q2 40 28 54q26-14 28-54q-8 26-28 34q-20-8-28-34','#5f9a3e','#3a6a22']],
+ coin:[['M50 10a40 40 0 1 0 .1 0','#ffc93c','#b98900'],['M50 20a30 30 0 1 0 .1 0','#ffe08a','#b98900',2],['M44 34v32M60 34l-14 16 16 16','','#8a5a00',6]],
+ cash1:[['M6 28h88v46h-88z','#d5ecd9','#2f7d43'],['M50 38a13 13 0 1 0 .1 0','#2f7d43'],['M14 36h8M78 36h8M14 66h8M78 66h8','','#2f7d43',4]],
+ lock:[['M18 44h64v46h-64z','#e0a010','#8a5a00'],['M32 44v-14q0-20 18-20t18 20v14','','#4c5866',8],['M50 58v16','','#4a2f1a',8]],
+ shop:[['M10 40h80v50h-80z','#e7c98a','#7a5326'],['M4 40l10-26h72l10 26z','#c2261a','#7a1a10'],['M28 14l-6 26M50 14v26M72 14l6 26','','#fff',6],['M20 52h34v24h-34z','#bfe3f7','#7a5326',2],['M62 52h18v38h-18z','#7a5326']],
+ bag:[['M18 34h64l6 58h-76z','#e0793a','#8a3f10'],['M34 40v-14q0-14 16-14t16 14v14','','#8a3f10',5]],
+ seal:[['M50 8a30 30 0 1 0 .1 0','#1d4ed8','#143a9c'],['M34 62l-8 32 14-8 8 10 4-30M66 62l8 32-14-8-8 10','#c2261a','#7a1a10',2],['M38 38l9 10 17-20','','#fff',7]],
+ lens:[['M40 10a30 30 0 1 0 .1 0','#dff1fb','#4c5866',7],['M62 62l28 28','','#8a5a34',12]],
+ idc:[['M8 20h84v60h-84z','#e8f1f8','#1d4ed8'],['M28 34a9 9 0 1 0 .1 0M14 70q2-16 14-16t14 16z','#7a4a2a'],['M52 38h30M52 50h30M52 62h20','','#1d4ed8',4]],
+ factory:[['M8 90v-46l22 14v-14l22 14v-14l22 14v-48h16v80z','#a9b4c0','#4c5866'],['M18 68h12v12h-12zM40 68h12v12h-12zM62 68h12v12h-12z','#ffe58a','#4c5866',2],['M82 6q10-8 14 2','','#9aa6b2',5]],
+ tea:[['M50 92q-4-30 0-58','','#5f8a3e',5],['M50 40q-34 4-36-28q34-2 36 28M50 40q34 4 36-28q-34-2-36 28','#4c9a4c','#2f6a2f'],['M50 34q-10-18 0-30q10 12 0 30','#7fc05f','#2f6a2f'],['M50 70q-22 2-26-18q24-2 26 18M50 70q22 2 26-18q-24-2-26 18','#4c9a4c','#2f6a2f']],
+ cup:[['M16 34h54v36q0 18-18 18h-18q-18 0-18-18z','#fff','#64748b'],['M70 42q20-2 18 14t-20 14','','#64748b',6],['M20 40h46v8h-46z','#b3622a'],['M32 24q-6-8 0-16M46 24q-6-8 0-16M58 24q-6-8 0-16','','#9aa6b2',3]],
+ rose:[['M50 94v-46','','#3f7d2f',6],['M50 74q-24 0-28-18q24 0 28 18','#5f9a3e','#3f7d2f',2],['M50 8q30 6 26 30t-26 22q-22 0-26-22t26-30','#e5447f','#a01f52'],['M38 30q12-12 24 0q-2 16-12 16t-12-16','','#a01f52',3]],
+ truck:[['M4 26h54v42h-54z','#e0a010','#8a5a00'],['M60 38h20l14 16v14h-34z','#1d4ed8','#143a9c'],['M66 43h12l8 11h-20z','#dff1fb'],['M22 62a10 10 0 1 0 .1 0M76 62a10 10 0 1 0 .1 0',K,'#c9d2dc']],
+ ship:[['M6 60h88l-14 28h-60z','#c2261a','#7a1a10'],['M20 40h20v20h-20zM42 40h20v20h-20zM31 20h20v20h-20z','#e0a010','#8a5a00',2],['M68 30h16v30h-16z','#fff','#64748b']],
+ pc:[['M12 14h76v52h-76z','#22252e','#000'],['M18 20h64v40h-64z','#8ecbea'],['M40 66h20v14h-20zM28 80h44v8h-44z','#9aa6b2','#4c5866',2]],
+ gavel:[['M20 34l26-26 22 22-26 26z','#8a5a34','#4a2f1a'],['M54 44l34 34','','#8a5a34',9],['M8 80h48v12h-48z','#6b4226','#4a2f1a']],
+ tree:[['M44 56h12v36h-12z','#7a5326'],['M50 6q34 4 32 30t-32 26t-32-26t32-30','#4c9a4c','#2f6a2f']],
+ vote:[['M10 46h80v44h-80z','#2a6fb0','#174a7c'],['M34 46h32v6h-32z',K],['M36 8h28v40h-28z','#fff','#64748b'],['M42 26l6 8 12-14','','#15803d',5]],
+ shield:[['M50 6l36 12q2 52-36 76q-38-24-36-76z','#15803d','#0c4f25'],['M34 48l12 14 22-28','','#fff',8]],
+ heart:[['M50 88q-42-30-42-54q0-22 20-22q14 0 22 14q8-14 22-14q20 0 20 22q0 24-42 54','#d9331f','#8c1a0c']],
+ school:[['M8 44h84v46h-84z','#f0d9a8','#8a5a34'],['M30 44l20-22 20 22z','#a8432f','#6d2618'],['M50 22v-16h16v9h-16','#15803d','#0c4f25',2],['M44 64h12v26h-12z','#6b4226'],['M16 56h16v14h-16zM68 56h16v14h-16z','#bfe3f7','#6b4226',2]],
+ road:[['M36 10h28l24 82h-76z','#5a606a','#374151'],['M50 16v10M50 36v14M50 62v20','','#ffe58a',5]],
+ safe:[['M10 12h80v72h-80z','#7d8a97','#374151'],['M18 20h64v56h-64z','#9aa8b5','#374151',2],['M50 34a14 14 0 1 0 .1 0','#dfe5ea','#374151'],['M50 40v16M42 48h16','','#374151',3],['M18 84h10v8h-10zM72 84h10v8h-10z','#374151']],
+ stop:[['M32 8h36l24 24v36l-24 24h-36l-24-24v-36z','#c2261a','#7a1a10'],['M28 50h44','','#fff',12]],
+ mail:[['M8 22h84v56h-84z','#fff','#1d4ed8'],['M8 22l42 34 42-34','','#1d4ed8',4]],
+ cheque:[['M6 26h88v48h-88z','#e3f0e2','#2f7d43'],['M14 38h36M14 50h50M60 64h26','','#2f7d43',3],['M70 32h18v10h-18z','#fff','#2f7d43',2]],
+ plastic:[['M8 24h84v54h-84z','#143a9c','#0c2460'],['M8 34h84v10h-84z','#1b1b20'],['M16 56h18v12h-18z','#ffc93c'],['M44 64h40','','#fff',4]],
+ oven:[['M10 14h80v76h-80z','#8b97a3','#374151'],['M20 40h60v38h-60z','#3a2a20','#374151'],['M26 60q24-20 48 0v12h-48z','#e8842c'],['M24 26h8M40 26h8M68 26h8','','#fff',6]],
+ lamp:[['M50 8q28 2 28 28q0 14-12 24v12h-32v-12q-12-10-12-24q0-26 28-28','#ffe58a','#b98900'],['M36 78h28M40 88h20','','#4c5866',6]],
+ clock:[['M50 8a42 42 0 1 0 .1 0','#fff','#374151',5],['M50 24v26l18 12','','#374151',5]]
+});
+// Picture for short cases: a person (a.f), the object (a.i), a backdrop, and a stamp for the answer
+const cased=(b='#e4efe4',back,w=['Good choice','Partly','Not this one'])=>(z,a,p,t,u)=>{bg(b);c.fillStyle='rgba(90,70,40,.28)';c.fillRect(-ox/sc,320,W/sc,H);back&&back(z,a,t);const g=p<0?0:a.o[p][2];folk(112,382,285,{sh:'#1d4ed8',...a.f,mo:p<0?0:g*2-1});ic(a.i,278,300,128);if(p>=0)fade(u,()=>stamp(g===1?w[0]:g?w[1]:w[2],272,176,g===1?GN:g?'#a16207':RE))};
+Object.assign(S,{inP:'0',dsC:'a'});
+const LP=[['nm','Name'],['ig','Ingredients'],['nt','Net weight'],['dt','Dates'],['pr','Producer, address'],['us','Storage or use'],['al','Allergy warning'],['kb','Quality mark']],LB=[{c:'#e0a010',i:'jar1',t:{nm:'Peanut butter',ig:'Peanuts, sugar, salt',nt:'Net weight 400 g',dt:0,pr:'Tamu Foods, Box 12, Kisumu',us:'Store in a cool, dry place',al:0,kb:1},b:{dt:'No date at all. Nobody knows how old it is.',al:'Peanuts can be dangerous for people with an allergy. The warning must be easy to see.'}},{c:'#e07a10',t:{nm:'100% mango juice',ig:'Water, sugar, mango 12%, colour',nt:0,dt:'Made 02.11.26  Use by 02.05.27',pr:0,us:'Shake well. Keep cold when open',al:'None of the 8 main allergens',kb:1},b:{nm:'The name says 100% mango, but the ingredients say 12%.',nt:'How much juice is inside?',pr:'No producer and no address. Who answers a complaint?'}},{c:'#17663a',t:{nm:'Maize flour',ig:'Maize, vitamins, iron',nt:'Net weight about 2 kg',dt:'Made 10.12.26  Best before 10.12.25',pr:'Unga Mill, Box 7, Nakuru',us:'Store dry, away from walls',al:'May contain traces of soya',kb:0},b:{nt:'“About” is not enough. The weight must be exact.',dt:'The date to use it lies before the day it was made.',kb:'No quality mark. Ask the seller, or choose another brand.'}}];
+const lbY=i=>[116,150,184,218,252,286,320,352][i];
+tab('in',{s:{m:{},c:0,l:null},on(z){z.m={};z.c=0;z.l=null},say(z){const p=LB[+S.inP],b=Object.keys(p.b),m=Object.keys(z.m).filter(k=>z.m[k]),ok=b.filter(k=>z.m[k]).length,wr=m.filter(k=>!p.b[k]);put('inB',LP.map(([k,n])=>`<button data-k="${k}" aria-pressed="${!!z.m[k]}">${n}</button>`).join(''));$('inC').classList.toggle('go',m.length>0&&!z.c);if(z.l){const k=z.l,n=LP.find(x=>x[0]===k)[1];return[n,z.c&&p.b[k]?p.b[k]:p.t[k]?({nm:'It tells what the product really is.',ig:'In order of weight. The first is the largest part.',nt:'Only the food, without the packet.',dt:'Look at both dates. Do they make sense?',pr:'You know whom to ask.',us:'How to keep it good and use it safely.',al:'Important for people with an allergy.',kb:'It shows that the product passed a standard.'})[k]:'This place on the packet is empty.']}if(z.c)return ok===b.length&&!wr.length?[`✓ All ${b.length} faults found`,b.map(k=>p.b[k]).join(' ')]:[`${ok} of ${b.length} faults found`,(wr.length?`${LP.find(x=>x[0]===wr[0])[1]} is fine here. `:'')+'Tap the lines on the packet and read them again.'];return['Read the packet like an inspector','Tap a line on the packet to look closer. Something is missing or does not fit.']},tip:z=>z.used?'':'Tap a line on the packet',
+draw(z,q,t){bg('#f6e6cf');const p=LB[+S.inP];box(52,38,296,354,16);paint(p.c,'#5f3a10',2.4);box(66,90,268,288,6);paint('#fffdf6','#c9a878',1.4);T(p.t.nm.toUpperCase(),200,64,21,0,'#fff',1);LP.forEach(([k,n],i)=>{if(!i)return;const y=lbY(i)-34+8,v=p.t[k],bad=z.c&&p.b[k];if(z.l===k||z.m[k]){box(70,y-15,260,31,5);paint(z.m[k]?'#fde4c4':'#eef3fb','')}if(k==='kb'){if(v){box(168,y-13,64,28,5);paint('#fff','#1d4ed8',2);T('✓ tested',200,y+1,13,0,'#1d4ed8',1)}else T('………',200,y,15,0,'#b9a88c')}else T(v||'………',200,y,v&&v.length>31?13:15,0,v?INK:'#b9a88c');if(bad)T('✗',326,y,20,0,RE,1)});if(z.c&&p.b.nm)T('✗',338,64,22,0,'#fff',1);if(z.l){const i=LP.findIndex(x=>x[0]===z.l),y=i?lbY(i)-26:64;ic('lens',i%2?322:80,y+8,52)}},
+tap(z,x,y){z.used=1;if(y<88&&y>36){z.l='nm';return}LP.forEach(([k],i)=>{if(i&&Math.abs(y-(lbY(i)-26))<17&&x>52&&x<348)z.l=k})}});
+$('inB').onclick=e=>{const k=e.target.dataset.k,z=S.in;if(!k)return;z.m[k]=!z.m[k];z.l=null;z.c=0;sync()};btn('inC',()=>{S.in.c=1;S.in.l=null});btn('inZ',()=>{S.in.m={};S.in.c=0;S.in.l=null});
+// ---- Design
+const DP=[['ig','Ingredients: pure honey',1],['nt','Net weight 250 g',1],['dt','Packed and end date',1],['pr','School club, PO Box 45',1],['us','Store dry. Not for babies under 1 year',1],['pc','Price KSh 300',1],['ph','Picture of a bee',.5],['bs','“Heals every illness”',0]],DC={a:['#ffd54a','#3a2410'],b:['#17663a','#fff'],c:['#fffef9','#3a2410'],d:['#3a2a4a','#6a5480']};
+tab('ds',{s:{it:[],d:null},say(z){const need=DP.filter(d=>d[2]===1),mis=need.filter(d=>!z.it.includes(d[0]));put('dsB',DP.map(d=>`<button data-k="${d[0]}" aria-pressed="${z.it.includes(d[0])}">${d[1]}</button>`).join(''));if(z.it.includes('bs'))return['That claim is not allowed','No food heals every illness. A false promise can harm people and break the law. Take it off.'];if(S.dsC==='d')return['Nobody can read this','Dark letters on a dark label do not work. Choose another colour.'];return mis.length?[z.it.length?`${mis.length} ${mis.length===1?'part is':'parts are'} missing`:'An empty label',z.it.length?`Think of: ${mis[0][1].split(/[:,]| \d/)[0].toLowerCase()}.`:'Drag the parts from the table onto the jar, or press them.']:['✓ Clear, complete and honest',z.it.includes('ph')?'The picture shows at once what is inside. Ask two classmates whether they can read everything.':'All the information is there. Would a picture help it to sell?']},tip:z=>z.it.length<2?'Drag a part onto the jar':'',
+draw(z,q,t){wood();const[k,f]=DC[S.dsC],X=106;box(X-62,38,124,26,5);paint('#c9a24a','#7a5a14',2);box(X-92,62,184,328,24);paint('#f0b52c','#8a5a08',2.4);box(X-86,92,172,282,6);paint(k,'rgba(0,0,0,.3)',1.4);const n=($('dsN').value||'Product').slice(0,22);wrap(n,X,118,160,21,0,f,1);let y=152;if(z.it.includes('ph')){const b=t*2;oval(X,164,17,11);paint('#ffc83d','#3a2410',2);L(X-5,154,X-5,174,'#3a2410',4);L(X+5,154,X+5,174,'#3a2410',4);oval(X-7,148,8,5);paint('rgba(255,255,255,.85)','#7c8794',1);oval(X+7,148,8,5);paint('rgba(255,255,255,.85)','#7c8794',1);y=192}z.it.filter(p=>p!=='ph').forEach((p,i)=>{const d=DP.find(x=>x[0]===p);wrap(d[1],X,y+8,160,13,0,p==='bs'?RE:f,0);y+=30});DP.forEach((d,i)=>{const[px,py]=dsP(z,i);if(z.it.includes(d[0])&&z.d?.i!==i)return;box(px-86,py-17,172,34,5);paint('#fffef9','#a4814e',1.5);wrap(d[1],px,py,164,13,0,INK,0)})},
+grabs(z){return DP.map((d,i)=>({d,i})).filter(o=>!z.it.includes(o.d[0])).map(({d,i})=>{const[x,y]=dsP(z,i);return{x,y,r:15,w:82,hh:16,own:1,st:40,tip:'Let go on the jar',mv(X,Y){z.d={i,X,Y}},end(a,b,f){const o=z.d;z.d=null;if(o&&o.X<200)z.it.push(d[0])},fn(){z.d=null;z.it.push(d[0])}}})}});
+const dsP=(z,i)=>z.d?.i===i?[z.d.X,z.d.Y]:[304,62+i*43];
+$('dsB').onclick=e=>{const k=e.target.dataset.k,z=S.ds;if(!k)return;z.it.includes(k)?z.it=z.it.filter(x=>x!==k):z.it.push(k);sync()};btn('dsZ',()=>{S.ds.it=[]});
+cases('ca',{list:[{i:'milk',f:{sh:'#1d4ed8',hd:'cap',cc:'#fff'},t:'Yoghurt two days over the date',s:'The seller sticks a new date on top of the old one.',q:'What do you think?',o:[['That is fraud and can make people ill','Do not buy it, and report it.',1],['Two days do not matter','You cannot know, and the new date is a lie in any case.',0]]},
+{i:'juice',f:{hd:'long',sh:'#e07a10'},t:'“No added sugar”',s:'The list of ingredients shows: water, mango, glucose syrup.',q:'Is the label honest?',o:[['No, glucose syrup is sugar','Read the list, not only the big letters.',1],['Yes, the word sugar is not in the list','Sugar has many names.',0]]},
+{i:'soap',f:{sh:'#17663a',hd:'scarf',cc:'#e0a010'},t:'Soap from the school club',s:'The label is handwritten: name, weight, ingredients, date, club and school.',q:'Is handwriting allowed?',o:[['The content counts, if it is clear and stays readable','For sale in shops the club should ask KEBS about the standard.',1],['No, only colour print is honest','Colour does not make it honest.',0],['Yes, and the date can be left out','The date is important.',0]]},
+{i:'rice',f:{sh:'#7e22ce',hd:'bald'},t:'A packet of 1 kg weighs 920 g',s:'You check three packets at home. All are too light.',q:'What do you do?',o:[['Show the seller, keep the receipt, and report it if nothing changes','Three light packets are no accident.',1],['Nothing, it is only 80 g','For 1,000 packets that is 80 kg of rice.',0],['Post the name of the shop with angry words','Facts and a proper complaint help more.',.5]]}],draw:cased('#f6e6cf',0,['Right','Partly','Look again'])});
+Q=[PQ('Ingredients: water, sugar, orange 8%. What is the largest part?',()=>{bg('#f6e6cf');ic('juice',200,200,210)},null,[['Water','Ingredients stand in order of weight.'],['Orange','It is only 8%.'],['Sugar','It comes second.'],['You cannot know','The order tells you.']]),
+ PQ('Net weight 400 g means…',()=>{bg('#f6e6cf');ic('scale',200,200,210)},null,[['400 g of food without the packet','Net means without the packaging.'],['400 g with the jar','That is the gross weight.'],['About 400 g','It must be exact.'],['400 g of sugar','It says nothing about sugar.']]),
+ PQ('Which part helps you most when you want to complain?',()=>{bg('#f6e6cf');ic('mail',200,200,200)},null,[['Name and address of the producer','You know whom to write to.'],['The colour','No.'],['The picture','No.'],['The first ingredient','It helps with something else.']]),
+ PQ('What does the KEBS mark tell a buyer in Kenya?',()=>{bg('#f6e6cf');ic('seal',200,200,200)},null,[['The product meets a standard','KEBS is the Kenya Bureau of Standards.'],['It is the cheapest','A mark says nothing about price.'],['It was made in Nairobi','No.'],['It tastes good','Taste is not the point.']]),
+ PQ('Made 10.12.26, best before 10.12.25. What is wrong?',()=>{wood();ic('clock',200,200,200)},null,[['The end lies before the beginning','Somebody made a mistake, or lies.'],['Nothing','Compare the years.'],['The month is missing','12 is the month.'],['Flour needs no date','It does.']]),
+ PQ('Which sentence may stand on a label?',()=>{bg('#f6e6cf');ic('note',200,200,200)},null,[['“Contains peanuts”','A true and useful warning.'],['“Cures malaria”','A false and dangerous promise.'],['“Best in the world”','Nobody can prove it.'],['“100% juice”, with 12% fruit','That is a lie.']])];
+begin('in');
+}
+</script><script>/* added when the simulation is put into a lesson (the original is not changed): #t=<tab> opens that tab; the notes for the teacher, the mistakes to catch in class and the think-about-it questions with their answers are not shown */
+(function(){try{var m=/[#&]t=([\w-]+)/.exec(location.hash||"");var hide=function(e){if(e){e.hidden=true;e.style.display="none";}};hide(document.getElementById("notes"));hide(document.getElementById("cmp"));var re=/^(predict, then test|think about it|think, then check|tabiri, kisha jaribu|fikiri, kisha hakiki|mistakes to catch|makosa ya)/i;var bs=document.querySelectorAll(".band");for(var i=0;i<bs.length;i++){var h=bs[i].querySelector("h2,h3");if(h&&re.test((h.textContent||"").trim()))hide(bs[i]);}if(m){var b=document.querySelector('#tabs [data-m="'+m[1]+'"]');if(b)b.click();}}catch(e){}})();</script>
+</body></html>
