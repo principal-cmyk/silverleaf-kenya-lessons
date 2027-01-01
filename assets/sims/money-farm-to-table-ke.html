@@ -142,7 +142,7 @@ const put=(id,h)=>{if(said[id]!==h){said[id]=h;$(id).innerHTML=h}},bars=a=>a.map
 const ON={},OUT={},SC={};let Q=[];
 const scene=()=>S.m==='prac'?Q[S.qi][1]:S.m;
 function sync(){all('input[type=range]').forEach(e=>{e.value=S[e.id];const o=$(e.id+'-o');if(o)o.textContent=OUT[e.id]?OUT[e.id](S[e.id]):S[e.id]});all('[data-g] button').forEach(b=>b.setAttribute('aria-pressed',String(S[b.parentNode.dataset.g])===b.dataset.v));all('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));all('section.m').forEach(s=>s.hidden=s.id!=='s-'+S.m);$('pause').textContent=S.run?'Pause':'Play';$('pause').setAttribute('aria-pressed',!S.run);$('names').setAttribute('aria-pressed',S.lab)}
-const set=(k,v)=>{S[k]=v;ON[k]?.(v);sync()};
+const set=(k,v)=>{const w=S[k];S[k]=v;ON[k]?.(v);if(k==='pk'&&v!==w)TB.cm.on(S.cm,k);sync()};
 all('input[type=range]').forEach(e=>e.oninput=()=>set(e.id,+e.value));
 all('[data-g]').forEach(g=>g.onclick=e=>{const v=e.target.dataset.v;if(v!=null)set(g.dataset.g,v)});
 $('tabs').onclick=e=>{const m=e.target.dataset.m;if(!m||m===S.m)return;S.m=m;m==='prac'?ask():SC[m].enter?.();sync()};
