@@ -9,7 +9,7 @@
   const { $, el, read, write, rich } = K;
   const STAGE = { engage: 'Engage', explore: 'Explore', explain: 'Explain', elaborate: 'Elaborate', evaluate: 'Evaluate' };
   const MODE_LABEL = { predict: 'Your prediction', check: 'Check your understanding', apply: 'Apply it', quiz: 'Mastery check', reflect: 'Think about it' };
-  const MEDIA = new Set(['figure', 'gallery', 'video', 'link', 'book']);          // shown beside the text on a wide screen
+  const MEDIA = new Set(['figure', 'gallery', 'video', 'clip', 'link', 'book']);          // shown beside the text on a wide screen
   const REFLECT_THANKS = 'Your honest answer helps you see what to learn next.';
   /* The retry rule. tries: tries in one round. wait: seconds after the send-back before the question can be tried again. auto: ms before the player
      goes back to the explanation by itself. guided: after this many trips back the answer is shown on the card (so a wrong key can never trap anyone).
@@ -407,6 +407,7 @@
       case 'figure': n = figure(b); break;
       case 'gallery': n = el('div', 'b-gallery'); b.items.forEach(f => n.append(figure(f))); break;
       case 'video': n = Reader.videoNode(b); break;
+      case 'clip': n = Reader.clipNode(b); break;
       case 'sim': n = simNode(b); break;
       case 'link': {
         n = el('div', 'src'); n.append(el('div', 'meta', `${b.outlet} · ${b.date}`), el('h3', '', b.title));
@@ -1043,7 +1044,7 @@
   function needsArrows(t) {
     if (!t || t === document.body || t === document.documentElement) return false;
     if (t.isContentEditable) return true;
-    if (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return true;
+    if (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'VIDEO') return true;        // a video's own arrow keys skip back and forward: they must not turn the page
     if (t.tagName === 'INPUT') return TYPES_WITH_ARROWS.has(String(t.type || 'text').toLowerCase());
     if (t.closest && t.closest('[role=slider],[role=spinbutton],[role=listbox],[role=combobox],[role=radiogroup],[role=radio],[role=tablist],[role=tab],[role=menu],[role=menuitem],[role=tree],[role=grid],[role=textbox],[role=searchbox],[role=scrollbar]')) return true;
     if (t.scrollWidth > t.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(t).overflowX)) return true;     // a wide table that the arrows scroll
